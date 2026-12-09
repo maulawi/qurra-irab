@@ -174,11 +174,17 @@
   // been attempted at least once, read straight from QIProgress — no
   // separate tracking, just a friendlier presentation of existing data.
   function renderProgressChip(lesson, chapterId, lang) {
+    var chip = el("div", { className: "qi-lesson-progress-chip" });
+    chip.appendChild(el("span", { text: progressChipText(lesson, chapterId, lang) }));
+    return chip;
+  }
+
+  // Chip text from saved records. Records are keyed per exercise id, so an
+  // exercise counts once however many times it is submitted.
+  function progressChipText(lesson, chapterId, lang) {
     var exerciseIds = lesson.exercises.map(function (ex) { return ex.id; });
     var lessonStats = global.QIProgress.getLessonStats(chapterId, exerciseIds);
-    var chip = el("div", { className: "qi-lesson-progress-chip" });
-    chip.appendChild(el("span", { text: t("lesson.exercisesProgressLabel", lang) + ": " + lessonStats.attempted + " / " + lessonStats.total }));
-    return chip;
+    return t("lesson.exercisesProgressLabel", lang) + ": " + lessonStats.attempted + " / " + lessonStats.total;
   }
 
   function renderConcept(lesson, lang) {
@@ -318,10 +324,18 @@
     var section = el("section", { className: "qi-lesson-step qi-step-completion" });
     section.appendChild(eyebrow(t("lesson.completionLabel", lang)));
     section.appendChild(el("p", { text: bilingual(lesson.completion, lang) }));
-    if (global.QIProgress && global.QIProgress.isLessonComplete(chapterId)) {
-      section.appendChild(el("span", { className: "qi-badge qi-badge--complete", text: t("lesson.lessonCompleteBadge", lang) }));
-    }
+    showCompleteBadge(section, chapterId, lang);
     return section;
+  }
+
+  // Adds the "Lesson complete" badge to a completion section if progress
+  // says the lesson is complete and the badge isn't there yet. Called at
+  // render time and again right after the lesson is marked complete, so
+  // the badge appears without a reload; idempotent, never adds two.
+  function showCompleteBadge(section, chapterId, lang) {
+    if (!section || !global.QIProgress || !global.QIProgress.isLessonComplete(chapterId)) return;
+    if (section.querySelector(".qi-badge--complete")) return;
+    section.appendChild(el("span", { className: "qi-badge qi-badge--complete", text: t("lesson.lessonCompleteBadge", lang) }));
   }
 
   // -- Public entry point -------------------------------------------------
@@ -341,26 +355,38 @@
 
     var wrap = el("div", { className: "qi-lesson qi-lesson--pilot" });
     wrap.appendChild(renderHeader(chapter, lang));
-    wrap.appendChild(renderProgressChip(lesson, chapter.id, lang));
+    var progressChip = renderProgressChip(lesson, chapter.id, lang);
+    wrap.appendChild(progressChip);
     wrap.appendChild(renderConcept(lesson, lang));
     wrap.appendChild(renderRule(lesson, lang));
     wrap.appendChild(renderWorkedExample(lesson, lang));
 
-    var independentCount = lesson.exercises.filter(function (ex) { return ex.step === "independent"; }).length;
-    var independentGraded = 0;
+    // Completion rule (unchanged): the lesson is complete once every
+    // independent exercise has been graded at least once. It is checked
+    // against the saved per-exercise records (keyed "<lessonId>:<exerciseId>",
+    // written by the exercise engine before onGraded fires) rather than a
+    // submission counter, so retries of one exercise never count twice and
+    // attempts made before a reload still count.
+    var independentIds = lesson.exercises
+      .filter(function (ex) { return ex.step === "independent"; })
+      .map(function (ex) { return ex.id; });
+    var completionSection = null; // assigned below, before any exercise can be submitted
 
     lesson.exercises.forEach(function (exercise) {
       wrap.appendChild(renderExerciseStep(exercise, chapter.id, lang, function (result) {
-        if (exercise.step === "independent") {
-          independentGraded++;
-          if (independentGraded >= independentCount && global.QIProgress) {
-            global.QIProgress.markLessonComplete(chapter.id);
-          }
+        if (!global.QIProgress) return;
+        progressChip.firstChild.textContent = progressChipText(lesson, chapter.id, lang);
+        if (exercise.step !== "independent") return;
+        var independentStats = global.QIProgress.getLessonStats(chapter.id, independentIds);
+        if (independentStats.attempted >= independentIds.length) {
+          global.QIProgress.markLessonComplete(chapter.id);
+          showCompleteBadge(completionSection, chapter.id, lang);
         }
       }));
     });
 
-    wrap.appendChild(renderCompletion(lesson, chapter.id, lang));
+    completionSection = renderCompletion(lesson, chapter.id, lang);
+    wrap.appendChild(completionSection);
     return wrap;
   }
 

@@ -316,8 +316,11 @@
     var actions = el("div", { className: "qi-exercise-actions" });
     actions.appendChild(submitBtn);
     actions.appendChild(retryBtn);
-    wrapper.appendChild(actions);
+    // Feedback sits directly under the answers and above the actions, so
+    // the result is read before "Try again" (it is empty, and hidden, until
+    // the learner submits).
     wrapper.appendChild(feedback);
+    wrapper.appendChild(actions);
 
     return wrapper;
   }
