@@ -22,43 +22,82 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: var(--qi-color-primary);
-  color: var(--qi-color-primary-contrast);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a3328 0%, #1b1a17 70%);
+  border: 1px solid var(--qi-color-border-strong);
+  box-shadow: inset 0 0 0 2px rgba(17, 17, 15, 0.6);
+  color: var(--qi-color-gold-light);
   font-family: var(--qi-font-arabic);
-  font-size: 1rem;
+  font-size: 1.125rem;
+  line-height: 1;
+  padding-bottom: 3px; /* optical centring of the Arabic glyph */
   flex-shrink: 0;
 }
 .qi-nav-brand:hover { text-decoration: none; }
 
 /* -- desktop inline nav links -- */
 .qi-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
   color: var(--qi-color-text-muted);
   font-weight: 600;
   font-size: var(--qi-font-size-sm);
+  letter-spacing: 0.02em;
 }
-.qi-nav-link:hover { text-decoration: none; color: var(--qi-color-primary); }
+.qi-nav-link:hover { text-decoration: none; color: var(--qi-color-text); }
 .qi-nav-link--active {
-  color: var(--qi-color-primary);
+  color: var(--qi-color-gold-light);
+}
+.qi-nav-link--active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px; /* sits on the header's gold rule */
+  height: 2px;
+  border-radius: 2px;
+  background: var(--qi-color-gold);
 }
 
 /* -- language switch -- */
 .qi-lang-btn {
-  border: 1px solid var(--qi-color-border);
-  background: var(--qi-color-surface);
-  color: var(--qi-color-text-muted);
+  min-width: 2.75rem;
+  min-height: 2rem;
+  border: 1px solid rgba(245, 235, 221, 0.28);
+  background: transparent;
+  color: var(--qi-color-text);
   border-radius: var(--qi-radius-sm);
-  padding: 3px var(--qi-space-2);
+  padding: 3px var(--qi-space-3);
   font-size: var(--qi-font-size-xs);
   font-weight: 600;
+  letter-spacing: 0.06em;
   cursor: pointer;
 }
+.qi-lang-btn:hover { border-color: var(--qi-color-gold); }
+/* Invisible hit-area extensions: the header keeps its approved look while
+   the brand link and language buttons reach a 44px touch target. Vertical
+   only, so the two adjacent language buttons never overlap. */
+.qi-lang-btn,
+.qi-nav-brand {
+  position: relative;
+}
+.qi-lang-btn::after,
+.qi-nav-brand::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.qi-nav-brand::after {
+  inset: -5px 0;
+}
 .qi-lang-btn--active {
-  background: var(--qi-color-primary);
+  background: var(--qi-gradient-gold);
   color: var(--qi-color-primary-contrast);
-  border-color: var(--qi-color-primary);
+  border-color: var(--qi-color-gold);
 }
 
 /* -- bottom tab bar (phones) -- */
@@ -72,15 +111,31 @@
   color: var(--qi-color-text-muted);
   min-height: 44px; /* comfortable tap target */
 }
+.qi-tabbar-link {
+  position: relative;
+}
 .qi-tabbar-link:hover { text-decoration: none; }
 .qi-tabbar-link--active {
-  color: var(--qi-color-primary);
+  color: var(--qi-color-gold-light);
+  font-weight: 700;
+}
+.qi-tabbar-link--active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 2.5rem;
+  max-width: 60%;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--qi-color-gold);
+  transform: translateX(-50%);
 }
 .qi-tabbar-icon {
   display: inline-flex;
 }
 .qi-tabbar-label {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -99,9 +154,19 @@
   font-size: var(--qi-font-size-sm);
 }
 
+.qi-btn:focus-visible {
+  outline: 2px solid var(--qi-color-gold-light);
+  outline-offset: 3px;
+}
+.qi-btn:active {
+  transform: translateY(1px);
+}
+
 .qi-btn--primary {
-  background: var(--qi-color-primary);
+  background: var(--qi-gradient-gold);
   color: var(--qi-color-primary-contrast);
+  border-color: var(--qi-color-gold);
+  box-shadow: 0 1px 0 rgba(255, 240, 200, 0.35) inset, 0 4px 14px rgba(201, 154, 69, 0.18);
 }
 .qi-btn--primary:hover {
   background: var(--qi-color-primary-hover);
@@ -109,12 +174,13 @@
 }
 
 .qi-btn--secondary {
-  background: var(--qi-color-surface);
-  color: var(--qi-color-primary);
-  border-color: var(--qi-color-primary);
+  background: transparent;
+  color: var(--qi-color-text);
+  border-color: var(--qi-color-border-strong);
 }
 .qi-btn--secondary:hover {
   background: var(--qi-color-primary-tint);
+  border-color: var(--qi-color-gold);
   text-decoration: none;
 }
 
@@ -134,34 +200,65 @@
    on every block — see ARCHITECTURE.md's design-system notes -- */
 .qi-card {
   background: var(--qi-color-surface);
+  border: 1px solid var(--qi-color-border);
   border-radius: var(--qi-radius-lg);
   box-shadow: var(--qi-shadow-card);
   padding: var(--qi-space-5);
   margin-bottom: var(--qi-space-5);
 }
 
-/* -- stat strip: one card, internal dividers instead of separate boxes -- */
+/* -- stat cards (home + progress): icon, large serif numeral, label.
+   Stacked and centred on phones/tablet; icon beside the number from
+   1024px (see responsive.css) -- */
 .qi-stat-card {
-  flex: 1;
   min-width: 0;
-  padding: var(--qi-space-4) var(--qi-space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--qi-space-2);
+  padding: var(--qi-space-4) var(--qi-space-2);
   text-align: center;
-  border-right: 1px solid var(--qi-color-border);
+  background: var(--qi-panel-bg);
+  border: var(--qi-panel-border);
+  border-radius: var(--qi-radius-lg);
+  box-shadow: var(--qi-shadow-card);
 }
-.qi-stat-card:last-child { border-right: none; }
+.qi-stat-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.6rem;
+  border-radius: 50%;
+  background: rgba(201, 154, 69, 0.12);
+  border: 1px solid rgba(201, 154, 69, 0.18);
+  color: var(--qi-color-gold);
+}
+.qi-stat-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 .qi-stat-number {
-  font-family: var(--qi-font-display);
-  font-size: var(--qi-font-size-2xl);
-  font-weight: 700;
-  color: var(--qi-color-primary);
   margin: 0;
+  font-family: var(--qi-font-display);
+  font-size: clamp(1.75rem, 8vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--qi-color-text);
   font-variant-numeric: tabular-nums;
 }
 .qi-stat-label {
-  overflow-wrap: anywhere;
-  font-size: var(--qi-font-size-xs);
-  color: var(--qi-color-text-muted);
+  max-width: none;
   margin: 0;
+  font-size: clamp(0.75rem, 3.2vw, 1rem);
+  line-height: 1.3;
+  color: var(--qi-color-text);
+  opacity: 0.88;
+  overflow-wrap: anywhere;
 }
 
 /* -- curriculum / dashboard progress bar -- */
@@ -175,10 +272,10 @@
 .qi-progress-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--qi-color-primary);
+  background: linear-gradient(90deg, var(--qi-gold-500), var(--qi-gold-700));
 }
 .qi-progress-bar-fill--gold {
-  background: var(--qi-color-gold);
+  background: linear-gradient(90deg, var(--qi-gold-300), var(--qi-gold-500));
 }
 .qi-progress-bar-row {
   display: flex;
@@ -236,20 +333,29 @@
   color: var(--qi-color-text-muted);
 }
 
-/* -- chapter cards (curriculum browser) -- */
+/* -- chapter cards (curriculum browser): one panel border, gold kept for
+   the chapter number; the Arabic title stays ivory for readability. The
+   status badge is pinned top-right and the action button to the bottom,
+   so both line up across a row whatever the titles do. -- */
 .qi-chapter-card {
+  position: relative;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--qi-space-1);
-  background: var(--qi-color-surface);
-  border-radius: var(--qi-radius-md);
+  padding: var(--qi-space-5);
+  background: var(--qi-panel-bg);
+  border: 1px solid var(--qi-color-border);
+  border-radius: var(--qi-radius-lg);
   box-shadow: var(--qi-shadow-card);
-  padding: var(--qi-space-4);
-  border-left: 3px solid var(--qi-color-primary);
+  transition: border-color 0.15s ease;
+}
+.qi-chapter-card:hover,
+.qi-chapter-card:focus-within {
+  border-color: var(--qi-color-border-strong);
 }
 
 .qi-chapter-card--locked {
-  border-left-color: var(--qi-color-border);
   box-shadow: none;
   background: var(--qi-color-surface-alt);
 }
@@ -259,29 +365,51 @@
 }
 
 .qi-chapter-card--placeholder {
-  border-left-color: var(--qi-color-placeholder);
+  border-style: dashed;
+  border-color: var(--qi-color-placeholder);
 }
 
 .qi-chapter-card-id {
   margin: 0;
+  padding-right: 8.5rem; /* room for the pinned status badge */
   font-size: var(--qi-font-size-xs);
-  color: var(--qi-color-text-muted);
+  font-weight: 600;
+  line-height: 1.5rem;
+  color: var(--qi-color-gold-light);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.14em;
+}
+.qi-chapter-card > .qi-badge {
+  position: absolute;
+  top: var(--qi-space-5);
+  right: var(--qi-space-5);
+  line-height: 1.25rem;
 }
 .qi-chapter-card-ar {
-  margin: var(--qi-space-1) 0;
+  max-width: none;
+  margin: var(--qi-space-3) 0 var(--qi-space-1) 0;
   font-size: var(--qi-font-size-arabic-md);
+  line-height: 1.9;
 }
 .qi-chapter-card-title {
   overflow-wrap: anywhere; /* titles such as "Comparative/Superlative" have no break point */
   margin: 0;
+  font-family: var(--qi-font-display);
+  font-size: 1.0625rem;
   font-weight: 600;
+  line-height: 1.35;
 }
 .qi-chapter-card-pages {
-  margin: 0 0 var(--qi-space-2) 0;
+  margin: var(--qi-space-1) 0 var(--qi-space-4) 0;
   font-size: var(--qi-font-size-xs);
   color: var(--qi-color-text-muted);
+}
+.qi-chapter-card > .qi-btn,
+.qi-chapter-card > .qi-chapter-card-locked-notice {
+  margin-top: auto; /* bottom-aligned across a grid row */
+}
+.qi-chapter-card > .qi-btn {
+  width: 100%;
 }
 
 .qi-chapter-card-locked-notice {
@@ -300,7 +428,7 @@
   font-weight: 600;
   padding: 2px var(--qi-space-3);
   border-radius: 999px;
-  color: #fff;
+  color: var(--qi-color-badge-text);
   width: fit-content;
 }
 .qi-badge--source-derived { background: var(--qi-color-source-derived); }
@@ -308,7 +436,7 @@
 .qi-badge--new-example { background: var(--qi-color-new-example); }
 .qi-badge--needs-review { background: var(--qi-color-needs-review); }
 .qi-badge--placeholder { background: var(--qi-color-placeholder); }
-.qi-badge--complete { background: var(--qi-color-gold); color: #3a2c0e; }
+.qi-badge--complete { background: var(--qi-color-complete); color: var(--qi-color-badge-complete-text); }
 
 /* -- citation -- */
 .qi-citation {
@@ -318,11 +446,54 @@
 }
 
 /* -- exercise form controls -- */
+/* One frame only: the panel itself. Inner pieces (prompt, options,
+   feedback) carry their own single borders, never a second wrapper. */
 .qi-exercise {
-  background: var(--qi-color-surface);
+  background: var(--qi-panel-bg);
+  border: var(--qi-panel-border);
   border-radius: var(--qi-radius-lg);
-  box-shadow: var(--qi-shadow-raised);
+  box-shadow: var(--qi-shadow-card);
   padding: var(--qi-space-5);
+}
+/* The ivory prompt panel (colours come from lesson.css's ivory group). */
+.qi-exercise-prompt {
+  max-width: none;
+  margin: var(--qi-space-4) 0 var(--qi-space-2) 0;
+  padding: var(--qi-space-3) var(--qi-space-4);
+  border: 1px solid var(--qi-color-border-strong);
+  border-radius: var(--qi-radius-md);
+  box-shadow: var(--qi-shadow-ivory);
+  font-size: clamp(1.625rem, 5.5vw, 2rem);
+  line-height: 2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.qi-exercise-gloss {
+  max-width: none;
+  margin: 0 0 var(--qi-space-2) 0;
+  text-align: center;
+  font-style: italic;
+  font-size: var(--qi-font-size-sm);
+  color: var(--qi-color-text-muted);
+}
+.qi-exercise-question {
+  max-width: none;
+  margin: var(--qi-space-4) 0 var(--qi-space-4) 0;
+  padding-top: var(--qi-space-4);
+  border-top: 1px solid var(--qi-color-border);
+  font-family: var(--qi-font-display);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--qi-color-text);
+}
+.qi-exercise-options > .qi-exercise-option:last-child {
+  margin-bottom: 0;
+}
+/* Actions sit a fixed step below the answers; the panel's own padding
+   closes it, so the bottom edge matches the top. */
+.qi-exercise > .qi-exercise-actions {
+  margin: var(--qi-space-5) 0 0 0;
 }
 
 .qi-exercise-step-label {
@@ -341,48 +512,90 @@
   display: flex;
   align-items: center;
   gap: var(--qi-space-3);
-  padding: var(--qi-space-3);
-  border: 1.5px solid var(--qi-color-border);
+  min-height: 3rem; /* comfortable touch target */
+  padding: var(--qi-space-3) var(--qi-space-4);
+  border: 1px solid var(--qi-color-border);
   border-radius: var(--qi-radius-md);
   margin-bottom: var(--qi-space-2);
   cursor: pointer;
-  background: var(--qi-color-surface);
+  background: rgba(17, 17, 15, 0.45);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .qi-exercise-option:hover {
-  border-color: var(--qi-color-primary);
+  border-color: var(--qi-color-border-strong);
+}
+.qi-exercise-option:focus-within {
+  outline: 2px solid var(--qi-color-gold-light);
+  outline-offset: 2px;
 }
 .qi-exercise-option input[type="radio"] {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
 }
+.qi-exercise-option > span:not(.qi-exercise-option-mark) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  /* direction follows each label's own text: an Arabic-only answer
+     (e.g. الكِتَابُ) reads right-to-left and sits at the right edge */
+  unicode-bidi: plaintext;
+  text-align: start;
+}
 .qi-exercise-option--selected {
-  border-color: var(--qi-color-primary);
+  border-color: var(--qi-color-gold);
   background: var(--qi-color-primary-tint);
+  box-shadow: inset 3px 0 0 var(--qi-color-gold);
 }
 .qi-exercise-option--correct {
   border-color: var(--qi-color-success-text);
   background: var(--qi-color-success-bg);
+  box-shadow: inset 3px 0 0 var(--qi-color-success-text);
 }
 .qi-exercise-option--incorrect {
   border-color: var(--qi-color-error-text);
   background: var(--qi-color-error-bg);
+  box-shadow: inset 3px 0 0 var(--qi-color-error-text);
 }
+/* Disabled after submitting: still legible, no pointer affordance. */
+.qi-exercise-option:has(input:disabled) {
+  cursor: default;
+}
+.qi-exercise-option:has(input:disabled):hover {
+  border-color: var(--qi-color-border);
+}
+.qi-exercise-option--correct:has(input:disabled):hover { border-color: var(--qi-color-success-text); }
+.qi-exercise-option--incorrect:has(input:disabled):hover { border-color: var(--qi-color-error-text); }
 .qi-exercise-option-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.625rem;
+  height: 1.625rem;
   margin-left: auto;
+  border-radius: 50%;
+  border: 1px solid currentColor;
   font-weight: 700;
   font-size: var(--qi-font-size-sm);
+  line-height: 1;
 }
 .qi-exercise-option-mark--correct { color: var(--qi-color-success-text); }
 .qi-exercise-option-mark--incorrect { color: var(--qi-color-error-text); }
 
 .qi-exercise-field {
-  margin-bottom: var(--qi-space-4);
+  margin-bottom: var(--qi-space-5);
+}
+.qi-exercise-field:last-child {
+  margin-bottom: 0;
 }
 .qi-exercise-field-label {
-  font-weight: 600;
   margin-bottom: var(--qi-space-2);
-  font-size: var(--qi-font-size-sm);
+  font-size: var(--qi-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--qi-color-gold-light);
 }
 .qi-exercise-field-options {
   display: flex;
@@ -396,17 +609,25 @@
 }
 
 .qi-exercise-feedback {
-  margin-top: var(--qi-space-3);
-  padding: var(--qi-space-3) var(--qi-space-4);
+  margin-top: var(--qi-space-4);
+  padding: var(--qi-space-4);
   border-radius: var(--qi-radius-md);
+}
+.qi-exercise-feedback:empty {
+  display: none;
+}
+.qi-exercise-feedback p {
+  max-width: none;
 }
 .qi-exercise-feedback--correct {
   background: var(--qi-color-success-bg);
   color: var(--qi-color-success-text);
+  border: 1px solid rgba(159, 209, 176, 0.35);
 }
 .qi-exercise-feedback--incorrect {
   background: var(--qi-color-error-bg);
   color: var(--qi-color-error-text);
+  border: 1px solid rgba(239, 168, 148, 0.35);
 }
 .qi-exercise-feedback--prompt {
   background: transparent;
@@ -416,8 +637,17 @@
 }
 .qi-exercise-verdict {
   font-family: var(--qi-font-display);
+  font-size: 1.1875rem;
   font-weight: 700;
   margin: 0 0 var(--qi-space-2) 0;
+}
+/* Decorative glyph; the alt-text form keeps screen readers on the verdict word. */
+.qi-exercise-feedback--correct .qi-exercise-verdict::before { content: "✓\00a0\00a0" / ""; }
+.qi-exercise-feedback--incorrect .qi-exercise-verdict::before { content: "✕\00a0\00a0" / ""; }
+.qi-exercise-rulenote {
+  padding-top: var(--qi-space-2);
+  border-top: 1px solid currentColor;
+  border-top-color: color-mix(in srgb, currentColor 30%, transparent);
 }
 .qi-exercise-rulenote-label {
   font-weight: 700;
@@ -431,14 +661,37 @@
   max-width: 38em;
 }
 .qi-curriculum-intro {
+  max-width: 46em;
+  margin-bottom: var(--qi-space-6);
   color: var(--qi-color-text-muted);
-  margin-bottom: var(--qi-space-5);
+}
+
+/* -- curriculum tiers: hairline divider, gold diamond, generous spacing -- */
+.qi-tier-section > h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--qi-space-3);
+  margin: 0 0 var(--qi-space-2) 0;
+  font-size: clamp(1.375rem, 4.6vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.qi-tier-section > h2::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--qi-color-gold);
+  transform: rotate(45deg);
 }
 .qi-tier-rationale {
+  max-width: 46em;
+  margin: 0 0 var(--qi-space-5) calc(0.5rem + var(--qi-space-3)); /* aligned with the heading text */
   color: var(--qi-color-text-muted);
   font-size: var(--qi-font-size-sm);
   font-style: italic;
-  margin-bottom: var(--qi-space-4);
+  line-height: 1.6;
 }
 .qi-about-source {
   border-top: 1px solid var(--qi-color-border);
@@ -451,4 +704,113 @@
 .qi-progress-note {
   color: var(--qi-color-text-muted);
   font-size: var(--qi-font-size-sm);
+}
+
+/* -- progress screen: summary panel, empty state, completed lessons -- */
+.qi-progress-summary,
+.qi-progress-list {
+  background: var(--qi-panel-bg);
+  border: var(--qi-panel-border);
+}
+.qi-progress-summary .qi-progress-bar-row {
+  gap: var(--qi-space-3);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.qi-progress-screen > .qi-stats-row {
+  margin-top: var(--qi-space-5);
+}
+.qi-progress-summary .qi-progress-bar-track {
+  height: 10px;
+  background: rgba(245, 235, 221, 0.1); /* visible unfilled track on the panel */
+}
+.qi-progress-summary .qi-progress-note {
+  margin: 0;
+  max-width: none;
+}
+
+.qi-progress-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--qi-space-4);
+  margin-bottom: var(--qi-space-5);
+  padding: var(--qi-space-5);
+  color: var(--qi-color-text-muted);
+  background: rgba(27, 26, 23, 0.5);
+  border: 1px dashed var(--qi-color-border-strong);
+  border-radius: var(--qi-radius-lg);
+}
+.qi-progress-empty p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.qi-progress-empty-icon {
+  flex: none;
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.7rem;
+  border-radius: 50%;
+  color: var(--qi-color-gold);
+  background: rgba(201, 154, 69, 0.12);
+  border: 1px solid rgba(201, 154, 69, 0.18);
+}
+
+.qi-progress-list {
+  padding: var(--qi-space-2) var(--qi-space-5);
+}
+/* Rows: check | chapter + title | Arabic title (at the row's RTL end) | badge.
+   Phones stack the Arabic between the chapter label and the title. */
+.qi-progress-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "check chapter badge"
+    "check ar      ar"
+    "check title   title";
+  align-items: center;
+  gap: 0 var(--qi-space-3);
+  padding: var(--qi-space-4) var(--qi-space-2);
+}
+.qi-progress-item-check {
+  grid-area: check;
+  align-self: start;
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.4rem;
+  border-radius: 50%;
+  color: var(--qi-color-gold);
+  background: rgba(201, 154, 69, 0.12);
+}
+.qi-progress-item-chapter {
+  grid-area: chapter;
+  align-self: end;   /* keeps chapter label and title together when the */
+  font-size: var(--qi-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--qi-color-gold-light);
+}
+.qi-progress-item .qi-arabic {
+  grid-area: ar;
+  max-width: 100%;
+  font-size: 1.5rem; /* phones; --qi-font-size-arabic-md from 768px */
+  line-height: 1.8;
+}
+.qi-progress-item .qi-continue-item-title {
+  grid-area: title;
+  align-self: start; /* ...Arabic title beside them wraps to two lines */
+  font-size: 1rem;
+  color: var(--qi-color-text);
+}
+.qi-progress-item .qi-badge {
+  grid-area: badge;
+  justify-self: end;
+}
+.qi-progress-reset {
+  margin-top: var(--qi-space-2);
+  padding-left: var(--qi-space-2);
+  padding-right: var(--qi-space-2);
 }

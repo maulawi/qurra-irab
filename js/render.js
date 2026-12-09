@@ -38,15 +38,9 @@
     check: SVG_OPEN + '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg>',
     grid: SVG_OPEN + '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg>'
   };
-  var ARROW_ICON = SVG_OPEN + '<path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  var CHEVRON_ICON = SVG_OPEN + '<path d="m9 5 7 7-7 7"/></svg>';
+  var PLAY_ICON = '<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';
+  var FLASK_ICON = SVG_OPEN + '<path d="M9.5 3.5h5M10.5 3.5v5.2L5 18.2A1.6 1.6 0 0 0 6.4 20.5h11.2a1.6 1.6 0 0 0 1.4-2.3l-5.5-9.5V3.5"/><path d="M7.6 14.5h8.8M12 15.8v2.4M10.8 17h2.4"/></svg>';
   var HERO_TITLE_AR = "عِلْمُ الْإِعْرَابِ";
-  // Decorative arch, an eight-point star and a stack of classical volumes.
-  var HERO_ART = '<svg viewBox="0 0 120 100" width="100%" height="100%" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">' +
-    '<path d="M18 100V46Q18 16 62 4Q106 16 106 46V100Z" fill="#e4ece7" opacity=".8"/>' +
-    '<g fill="none" stroke="#a9842e" stroke-width="1.1" opacity=".9"><rect x="14" y="14" width="22" height="22" transform="rotate(45 25 25)"/><rect x="14" y="14" width="22" height="22"/><circle cx="25" cy="25" r="4"/></g>' +
-    '<g><rect x="58" y="34" width="13" height="66" rx="1.5" fill="#143a2f"/><rect x="72" y="44" width="13" height="56" rx="1.5" fill="#1b4d3e"/><rect x="86" y="26" width="14" height="74" rx="1.5" fill="#143a2f"/><rect x="101" y="20" width="14" height="80" rx="1.5" fill="#1b4d3e"/></g>' +
-    '<g stroke="#c9a24a" stroke-width="1.4" fill="none"><path d="M58 46h13M58 88h13M72 56h13M72 90h13M86 38h14M86 88h14M101 32h14M101 88h14"/></g></svg>';
 
   function progressBar(label, value, max, opts) {
     opts = opts || {};
@@ -66,6 +60,26 @@
     return wrap;
   }
 
+  // Three statistics cards (home + progress). Values come straight from
+  // QIProgress.getOverallStats(); this only builds the markup.
+  function statsRow(stats, lang) {
+    var row = el("div", { className: "qi-stats-row" });
+    [
+      [stats.totalChapters, "dashboard.statsChapters", STAT_ICONS.bookOpen],
+      [stats.lessonsAvailable, "dashboard.statsLessonsAvailable", STAT_ICONS.lesson],
+      [stats.lessonsCompleted, "dashboard.statsLessonsCompleted", STAT_ICONS.check]
+    ].forEach(function (item) {
+      var card = el("div", { className: "qi-stat-card" });
+      card.appendChild(el("span", { className: "qi-stat-icon", html: item[2], attrs: { "aria-hidden": "true" } }));
+      var body = el("div", { className: "qi-stat-body" });
+      body.appendChild(el("p", { className: "qi-stat-number", text: String(item[0]) }));
+      body.appendChild(el("p", { className: "qi-stat-label", text: t(item[1], lang) }));
+      card.appendChild(body);
+      row.appendChild(card);
+    });
+    return row;
+  }
+
   // Lowest-id chapter that's unlocked, has a built lesson, and isn't
   // complete yet — a light-touch "what to do next" nudge computed
   // entirely from data already tracked (curriculum order + progress),
@@ -78,6 +92,25 @@
     return candidates.sort(function (a, b) { return a.id - b.id; })[0];
   }
 
+  // Hero heading with the word "i‘rab" set in gold italic. Works for both
+  // languages without touching the translation strings: the word appears
+  // verbatim in EN ("Master Arabic i‘rab") and MS ("Kuasai i‘rab bahasa Arab").
+  function heroHeading(text) {
+    var h1 = el("h1", { className: "qi-hero-title" });
+    text.split(/(i[\u2018']rab)/i).forEach(function (part, i) {
+      if (!part) return;
+      h1.appendChild(i % 2 ? el("em", { className: "qi-hero-accent", text: part }) : document.createTextNode(part));
+    });
+    return h1;
+  }
+
+  function continueButton(chapter, lang, extraClass) {
+    var cta = el("a", { className: "qi-btn qi-btn--primary qi-cta " + extraClass, attrs: { href: "#/lesson/" + chapter.id } });
+    cta.appendChild(el("span", { className: "qi-cta-icon qi-cta-icon--play", html: PLAY_ICON, attrs: { "aria-hidden": "true" } }));
+    cta.appendChild(el("span", { className: "qi-cta-label", text: t("dashboard.continueLabel", lang) }));
+    return cta;
+  }
+
   // -- Dashboard -----------------------------------------------------------
   function renderDashboard(container, lang) {
     container.innerHTML = "";
@@ -87,65 +120,80 @@
     var wrap = el("div", { className: "qi-screen qi-dashboard" });
     var nextChapter = findRecommendedNext();
 
-    // -- A/B. hero: eyebrow, heading, supporting text, Arabic panel --
+    // -- A/B. hero: text column (eyebrow, heading, supporting text, actions)
+    // and visual column (Arabic title of the discipline + artwork) --
     var hero = el("section", { className: "qi-hero" });
-    hero.appendChild(el("p", { className: "qi-hero-eyebrow", text: t("dashboard.heroEyebrow", lang) }));
-    hero.appendChild(el("h1", { className: "qi-hero-title", text: t("dashboard.heroTitle", lang) }));
-    hero.appendChild(el("p", { className: "qi-hero-sub", text: t("dashboard.heroSubtitle", lang) }));
+    var heroText = el("div", { className: "qi-hero-text" });
+    heroText.appendChild(el("p", { className: "qi-hero-eyebrow", text: t("dashboard.heroEyebrow", lang) }));
+    heroText.appendChild(heroHeading(t("dashboard.heroTitle", lang)));
+    heroText.appendChild(el("p", { className: "qi-hero-sub", text: t("dashboard.heroSubtitle", lang) }));
+    // Tablet/desktop actions. On phones the Continue button lives in the
+    // journey panel instead, and Curriculum is in the bottom tab bar.
+    var actions = el("div", { className: "qi-hero-actions" });
+    if (nextChapter) actions.appendChild(continueButton(nextChapter, lang, "qi-cta--hero"));
+    var browse = el("a", { className: "qi-btn qi-btn--secondary qi-hero-browse", attrs: { href: "#/curriculum" } });
+    browse.appendChild(el("span", { className: "qi-cta-icon", html: STAT_ICONS.bookOpen, attrs: { "aria-hidden": "true" } }));
+    browse.appendChild(el("span", { text: t("dashboard.browseShort", lang) }));
+    actions.appendChild(browse);
+    heroText.appendChild(actions);
+    hero.appendChild(heroText);
+
     // General title of the discipline ("The Science of I'rab"): deliberately
-    // not a chapter title or lesson example. Same in EN and MS.
-    var panel = el("div", { className: "qi-hero-panel" });
-    panel.appendChild(el("span", { className: "qi-hero-art", html: HERO_ART, attrs: { "aria-hidden": "true" } }));
-    panel.appendChild(el("p", { className: "qi-arabic qi-hero-ar", attrs: { dir: "rtl", lang: "ar" }, text: HERO_TITLE_AR }));
-    panel.appendChild(el("p", { className: "qi-hero-caption", text: t("dashboard.heroCaption", lang) }));
-    hero.appendChild(panel);
+    // not a chapter title or lesson example. Same Arabic in EN and MS.
+    var visual = el("div", { className: "qi-hero-visual" });
+    // Hero photograph (arch, lantern and classical volumes). Real <img> so it
+    // keeps its proportions under object-fit; the 900px file serves phones.
+    visual.appendChild(el("img", {
+      className: "qi-hero-art",
+      attrs: {
+        src: "assets/qurra-hero.webp",
+        srcset: "assets/qurra-hero-900.webp 900w, assets/qurra-hero.webp 1774w",
+        sizes: "(min-width: 1024px) 55vw, 100vw",
+        width: "1774",
+        height: "887",
+        alt: t("dashboard.heroImageAlt", lang),
+        decoding: "async",
+        fetchpriority: "high"
+      }
+    }));
+    var mark = el("div", { className: "qi-hero-mark" });
+    mark.appendChild(el("p", { className: "qi-arabic qi-hero-ar", attrs: { dir: "rtl", lang: "ar" }, text: HERO_TITLE_AR }));
+    mark.appendChild(el("span", { className: "qi-hero-ornament", attrs: { "aria-hidden": "true" } }));
+    mark.appendChild(el("p", { className: "qi-hero-caption", text: t("dashboard.heroTagline", lang) }));
+    visual.appendChild(mark);
+    hero.appendChild(visual);
     wrap.appendChild(hero);
 
-    // -- C. statistics card (dynamic values from existing progress logic) --
-    var statsRow = el("div", { className: "qi-stats-row" });
-    [
-      [stats.totalChapters, "dashboard.statsChapters", STAT_ICONS.book],
-      [stats.lessonsAvailable, "dashboard.statsLessonsAvailable", STAT_ICONS.lesson],
-      [stats.lessonsCompleted, "dashboard.statsLessonsCompleted", STAT_ICONS.check]
-    ].forEach(function (item) {
-      var card = el("div", { className: "qi-stat-card" });
-      var top = el("div", { className: "qi-stat-top" });
-      top.appendChild(el("p", { className: "qi-stat-number", text: String(item[0]) }));
-      top.appendChild(el("span", { className: "qi-stat-icon", html: item[2], attrs: { "aria-hidden": "true" } }));
-      card.appendChild(top);
-      card.appendChild(el("p", { className: "qi-stat-label", text: t(item[1], lang) }));
-      statsRow.appendChild(card);
-    });
-    wrap.appendChild(statsRow);
+    // -- C. statistics cards (dynamic values from existing progress logic) --
+    wrap.appendChild(statsRow(stats, lang));
 
-    // -- D. learning journey: progress bars + continue-learning CTA --
-    var progressCard = el("div", { className: "qi-card qi-journey" });
-    progressCard.appendChild(el("h2", { className: "qi-journey-title", text: t("dashboard.journeyTitle", lang) }));
-    progressCard.appendChild(progressBar(t("dashboard.chaptersBuiltLabel", lang), stats.lessonsAvailable, stats.totalChapters));
-    progressCard.appendChild(progressBar(t("dashboard.statsLessonsCompleted", lang), stats.lessonsCompleted, stats.lessonsAvailable, { gold: true }));
+    // -- D. learning journey (ivory panel): progress bars + continue CTA --
+    var journey = el("section", { className: "qi-journey qi-surface-ivory" });
+    var intro = el("div", { className: "qi-journey-intro" });
+    intro.appendChild(el("h2", { className: "qi-journey-title", text: t("dashboard.journeyTitle", lang) }));
+    intro.appendChild(el("p", { className: "qi-journey-sub", text: t("dashboard.journeySub", lang) }));
+    journey.appendChild(intro);
+    var bars = el("div", { className: "qi-journey-progress" });
+    bars.appendChild(progressBar(t("dashboard.chaptersBuiltLabel", lang), stats.lessonsAvailable, stats.totalChapters));
+    bars.appendChild(progressBar(t("dashboard.statsLessonsCompleted", lang), stats.lessonsCompleted, stats.lessonsAvailable, { gold: true }));
     if (nextChapter) {
-      progressCard.appendChild(el("p", {
+      bars.appendChild(el("p", {
         className: "qi-journey-next",
         text: t("dashboard.recommendNextLabel", lang) + " " + t("lesson.chapterLabel", lang) + " " + nextChapter.id + " — " + chapterTitle(nextChapter, lang)
       }));
-      var cta = el("a", { className: "qi-btn qi-btn--primary qi-cta", attrs: { href: "#/lesson/" + nextChapter.id } });
-      cta.appendChild(el("span", { className: "qi-cta-icon", html: STAT_ICONS.bookOpen, attrs: { "aria-hidden": "true" } }));
-      cta.appendChild(el("span", { className: "qi-cta-label", text: t("dashboard.continueLabel", lang) }));
-      cta.appendChild(el("span", { className: "qi-cta-icon", html: ARROW_ICON, attrs: { "aria-hidden": "true" } }));
-      progressCard.appendChild(cta);
+      bars.appendChild(continueButton(nextChapter, lang, "qi-cta--journey"));
     }
-    wrap.appendChild(progressCard);
+    journey.appendChild(bars);
+    wrap.appendChild(journey);
 
-    // -- E. curriculum shortcut --
-    var shortcut = el("a", { className: "qi-shortcut", attrs: { href: "#/curriculum" } });
-    shortcut.appendChild(el("span", { className: "qi-shortcut-icon", html: STAT_ICONS.grid, attrs: { "aria-hidden": "true" } }));
-    var shortcutText = el("span", { className: "qi-shortcut-text" });
-    shortcutText.appendChild(el("span", { className: "qi-shortcut-title", text: t("dashboard.browseShort", lang) }));
-    shortcutText.appendChild(el("span", { className: "qi-shortcut-sub", text: t("dashboard.exploreAll", lang).replace("{n}", String(stats.totalChapters)) }));
-    shortcut.appendChild(shortcutText);
-    shortcut.appendChild(el("span", { className: "qi-shortcut-chevron", html: CHEVRON_ICON, attrs: { "aria-hidden": "true" } }));
-    wrap.appendChild(shortcut);
+    // -- E. compact beta status notice --
+    var betaNote = el("div", { className: "qi-beta-notice", attrs: { role: "note" } });
+    betaNote.appendChild(el("span", { className: "qi-beta-icon", html: FLASK_ICON, attrs: { "aria-hidden": "true" } }));
+    betaNote.appendChild(el("span", { className: "qi-beta-title", text: t("dashboard.betaTitle", lang) }));
+    betaNote.appendChild(el("span", { className: "qi-beta-body", text: t("dashboard.betaBody", lang) }));
+    wrap.appendChild(betaNote);
 
+    // -- all lessons: quick access list (kept from the previous home screen) --
     var built = global.QIData.getBuiltChapters();
     var continueCard = el("div", { className: "qi-card qi-continue-card" });
     continueCard.appendChild(el("h2", { text: t("dashboard.allLessonsLabel", lang) }));
@@ -164,12 +212,6 @@
     });
     continueCard.appendChild(list);
     wrap.appendChild(continueCard);
-
-    // Compact, secondary status notice (replaces the long source explanation)
-    var betaNote = el("div", { className: "qi-beta-notice", attrs: { role: "note" } });
-    betaNote.appendChild(el("span", { className: "qi-beta-title", text: t("dashboard.betaTitle", lang) }));
-    betaNote.appendChild(el("span", { className: "qi-beta-body", text: t("dashboard.betaBody", lang) }));
-    wrap.appendChild(betaNote);
 
     container.appendChild(wrap);
   }
@@ -268,7 +310,8 @@
     wrap.appendChild(el("h1", { text: t("progress.pageTitle", lang) }));
 
     var stats = global.QIProgress.getOverallStats(global.QIData.getAllChapters());
-    var summary = el("div", { className: "qi-card" });
+    wrap.appendChild(statsRow(stats, lang));
+    var summary = el("div", { className: "qi-card qi-progress-summary" });
     summary.appendChild(progressBar(t("progress.lessonsCompletedLabel", lang), stats.lessonsCompleted, stats.lessonsAvailable, { gold: true }));
     summary.appendChild(el("p", { className: "qi-progress-note", text: t("progress.storedLocallyNote", lang) }));
     wrap.appendChild(summary);
@@ -277,13 +320,18 @@
     var completedAny = built.some(function (c) { return global.QIProgress.isLessonComplete(c.id); });
 
     if (!completedAny) {
-      wrap.appendChild(el("p", { text: t("progress.noProgressYet", lang) }));
+      var empty = el("div", { className: "qi-progress-empty" });
+      empty.appendChild(el("span", { className: "qi-progress-empty-icon", html: STAT_ICONS.bookOpen, attrs: { "aria-hidden": "true" } }));
+      empty.appendChild(el("p", { text: t("progress.noProgressYet", lang) }));
+      wrap.appendChild(empty);
     } else {
-      var listCard = el("div", { className: "qi-card" });
+      var listCard = el("div", { className: "qi-card qi-progress-list" });
       var list = el("div", { className: "qi-continue-list" });
       built.forEach(function (chapter) {
         if (!global.QIProgress.isLessonComplete(chapter.id)) return;
-        var item = el("a", { className: "qi-continue-item", attrs: { href: "#/lesson/" + chapter.id } });
+        var item = el("a", { className: "qi-continue-item qi-progress-item", attrs: { href: "#/lesson/" + chapter.id } });
+        item.appendChild(el("span", { className: "qi-progress-item-check", html: STAT_ICONS.check, attrs: { "aria-hidden": "true" } }));
+        item.appendChild(el("span", { className: "qi-progress-item-chapter", text: t("lesson.chapterLabel", lang) + " " + chapter.id }));
         item.appendChild(el("span", { className: "qi-arabic", attrs: { dir: "rtl", lang: "ar" }, text: chapter.titleAr }));
         item.appendChild(el("span", { className: "qi-continue-item-title", text: chapterTitle(chapter, lang) }));
         item.appendChild(el("span", { className: "qi-badge qi-badge--complete", text: t("lesson.lessonCompleteBadge", lang) }));
@@ -293,7 +341,7 @@
       wrap.appendChild(listCard);
     }
 
-    var resetBtn = el("button", { className: "qi-btn qi-btn--danger", text: t("progress.resetButton", lang), attrs: { type: "button" } });
+    var resetBtn = el("button", { className: "qi-btn qi-btn--danger qi-progress-reset", text: t("progress.resetButton", lang), attrs: { type: "button" } });
     resetBtn.addEventListener("click", function () {
       if (global.confirm(t("progress.resetConfirm", lang))) {
         global.QIProgress.reset();

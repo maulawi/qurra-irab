@@ -12,24 +12,31 @@
 /* -- small phone baseline (<=389px): tighten spacing a little further -- */
 @media (max-width: 389px) {
   .qi-header {
-    padding: 0 var(--qi-space-3);
+    padding-left: max(var(--qi-space-3), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--qi-space-3), env(safe-area-inset-right, 0px));
     gap: var(--qi-space-2);
   }
   #qi-app-content {
-    padding-left: var(--qi-space-3);
-    padding-right: var(--qi-space-3);
+    padding-left: max(var(--qi-space-3), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--qi-space-3), env(safe-area-inset-right, 0px));
   }
+  /* Small phones: stack the Arabic word tile above its analysis. */
   .qi-word-row {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
   }
   .qi-word-row-ar {
-    min-width: 0;
+    max-width: none;
   }
   .qi-stats-row {
-    flex-wrap: wrap;
+    gap: var(--qi-space-1);
   }
   .qi-stat-card {
-    flex: 1 1 50%;
+    padding: var(--qi-space-3) var(--qi-space-1);
+  }
+  .qi-stat-icon {
+    width: 2.125rem;
+    height: 2.125rem;
+    padding: 0.5rem;
   }
 }
 
@@ -38,6 +45,9 @@
 @media (max-width: 767px) {
   .qi-tabbar {
     display: flex;
+  }
+  html {
+    scroll-padding-bottom: calc(var(--qi-tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--qi-space-4));
   }
 }
 
@@ -49,14 +59,77 @@
   .qi-nav-links-desktop {
     display: flex;
   }
+  /* header content aligns with the page width */
+  .qi-header {
+    padding-left: max(var(--qi-space-6), calc((100% - var(--qi-wide-width)) / 2));
+    padding-right: max(var(--qi-space-6), calc((100% - var(--qi-wide-width)) / 2));
+    gap: var(--qi-space-6);
+  }
+  .qi-nav-brand {
+    font-size: 1.5rem;
+  }
+  .qi-nav-brand-mark {
+    width: 40px;
+    height: 40px;
+    font-size: 1.3rem;
+  }
   #qi-app-content {
+    padding-left: var(--qi-space-6);
+    padding-right: var(--qi-space-6);
     padding-bottom: var(--qi-space-8);
+  }
+  .qi-stats-row {
+    gap: var(--qi-space-4);
+    margin-bottom: var(--qi-space-5);
+  }
+  .qi-stat-card {
+    padding: var(--qi-space-5) var(--qi-space-4);
+  }
+  .qi-stat-icon {
+    width: 3rem;
+    height: 3rem;
+    padding: 0.75rem;
   }
   .qi-chapter-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--qi-space-5);
+  }
+  /* progress rows: Arabic title moves to the row's end, one line per row */
+  .qi-progress-item {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "check chapter ar badge"
+      "check title   ar badge";
+    gap: 0 var(--qi-space-5);
+  }
+  .qi-progress-item .qi-arabic {
+    max-width: 28rem;
+    font-size: var(--qi-font-size-arabic-md);
   }
   .qi-dual-analysis-panels {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* -- desktop (>=1024px): stat cards put the icon beside the numeral -- */
+@media (min-width: 1024px) {
+  .qi-stat-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--qi-space-5);
+    padding: var(--qi-space-5) var(--qi-space-6);
+    text-align: left;
+  }
+  .qi-stat-icon {
+    width: 4.5rem;
+    height: 4.5rem;
+    padding: 1.25rem;
+  }
+  .qi-stat-body {
+    align-items: flex-start;
+  }
+  .qi-stat-label {
+    text-align: left;
   }
 }
 

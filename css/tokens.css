@@ -1,47 +1,79 @@
 /* ==========================================================================
    QURRA I'rab — Design tokens
 
-   CSS custom properties only. No selectors beyond :root here — every
-   other CSS file consumes these variables instead of hardcoding values,
-   so a future re-theme only touches this file.
+   CSS custom properties only. No selectors beyond :root and the scoped
+   ivory-surface context here — every other CSS file consumes these
+   variables instead of hardcoding values, so a re-theme only touches
+   this file.
 
-   Palette: deep forest green (scholarly, calm) on a warm ivory ground,
-   with warm-paper card surfaces and a muted gold used only for small,
-   restrained highlights (active indicators, completion marks) — never
-   as a decorative fill. See ARCHITECTURE.md's design-system section for
-   the rationale.
+   Palette: "premium classical scholarship" — deep charcoal / near-black
+   ground, antique and champagne gold accents, and warm ivory reserved for
+   the few panels that should stand out (e.g. the home-screen learning
+   journey). Gold is an accent (rules, active states, numerals, primary
+   buttons), never a large decorative fill.
+
+   The semantic variable names are kept from the previous green-and-cream
+   theme, so every existing component re-themes without markup changes:
+   "primary" is now antique gold, "surface" a raised charcoal.
    ========================================================================== */
 
 :root {
+  /* -- raw palette -- */
+  --qi-ink-950: #11110f;      /* main background */
+  --qi-ink-900: #1b1a17;      /* secondary background / raised surface */
+  --qi-ink-850: #23211d;      /* surface-alt, tracks */
+  --qi-ink-800: #2c2924;
+  --qi-gold-500: #c99a45;     /* primary (antique) gold */
+  --qi-gold-300: #e5c47a;     /* champagne gold */
+  --qi-gold-700: #9a7330;     /* deep gold, gradient ends / pressed */
+  --qi-ivory-100: #f5ebdd;    /* warm ivory */
+  --qi-ivory-200: #ebdfcb;
+  --qi-sand-400: #b9ad98;     /* secondary text on dark */
+  --qi-ink-text: #191713;     /* dark text on ivory / gold */
+
   /* -- color: brand / semantic -- */
-  --qi-color-bg: #f6f1e4;
-  --qi-color-surface: #fffcf5;
-  --qi-color-surface-alt: #efe8d7;
-  --qi-color-border: #ded2b4;
-  --qi-color-text: #22251f;
-  --qi-color-text-muted: #6d6555;
-  --qi-color-primary: #1b4d3e;
-  --qi-color-primary-hover: #143a2f;
-  --qi-color-primary-tint: #e4ece7;
-  --qi-color-primary-contrast: #fffcf5;
-  --qi-color-secondary: #7a5a33;
-  --qi-color-gold: #a9842e;
-  --qi-color-gold-tint: #f3e9d2;
+  --qi-color-bg: var(--qi-ink-950);
+  --qi-color-surface: var(--qi-ink-900);
+  --qi-color-surface-alt: var(--qi-ink-850);
+  --qi-color-border: rgba(201, 154, 69, 0.26);
+  --qi-color-border-strong: rgba(201, 154, 69, 0.55);
+  --qi-color-text: var(--qi-ivory-100);
+  --qi-color-text-muted: var(--qi-sand-400);
+  --qi-color-primary: var(--qi-gold-500);
+  --qi-color-primary-hover: var(--qi-gold-300);
+  --qi-color-primary-tint: rgba(201, 154, 69, 0.12);
+  --qi-color-primary-contrast: var(--qi-ink-text);
+  --qi-color-secondary: var(--qi-gold-300);
+  --qi-color-gold: var(--qi-gold-500);
+  --qi-color-gold-light: var(--qi-gold-300);
+  --qi-color-gold-tint: rgba(201, 154, 69, 0.10);
+  --qi-gradient-gold: linear-gradient(180deg, #e3bf72 0%, #c99a45 100%);
 
-  /* -- content-label badge colors (muted, desaturated — distinct from
-     the gold accent, which is reserved for highlights) -- */
-  --qi-color-source-derived: #3f6475;
-  --qi-color-source-example: #1b4d3e;
-  --qi-color-new-example: #a1623f;
+  /* -- Arabic text: ivory by default; gold is a selective accent only -- */
+  --qi-color-arabic: var(--qi-ivory-100);
+  --qi-color-arabic-accent: var(--qi-gold-300);
+
+  /* -- panel surface (stat cards, chapter cards, lesson sections): one
+     raised charcoal treatment with a thin gold border, shared app-wide -- */
+  --qi-panel-bg: linear-gradient(180deg, rgba(42, 38, 31, 0.85), rgba(22, 21, 18, 0.92));
+  --qi-panel-border: 1px solid var(--qi-color-border-strong);
+
+  /* -- content-label badge colors (muted, desaturated; white text on
+     each, all >= 4.5:1). Distinct from gold, which marks completion -- */
+  --qi-color-source-derived: #3d6577;
+  --qi-color-source-example: #2f6550;
+  --qi-color-new-example: #9a5b3a;
   --qi-color-needs-review: #8c3f3f;
-  --qi-color-placeholder: #8a8072;
-  --qi-color-complete: #1b4d3e;
+  --qi-color-placeholder: #6b6458;
+  --qi-color-complete: var(--qi-gold-500);
+  --qi-color-badge-text: #ffffff;          /* on the label colours above */
+  --qi-color-badge-complete-text: #3a2c0e; /* on the gold completion badge */
 
-  /* -- feedback -- */
-  --qi-color-success-bg: #e4ede4;
-  --qi-color-success-text: #27553f;
-  --qi-color-error-bg: #f3e6e1;
-  --qi-color-error-text: #7a3b2e;
+  /* -- feedback (dark-ground variants) -- */
+  --qi-color-success-bg: #18281f;
+  --qi-color-success-text: #9fd1b0;
+  --qi-color-error-bg: #2d1b17;
+  --qi-color-error-text: #efa894;
 
   /* -- type -- */
   --qi-font-display: "Lora", "Iowan Old Style", "Georgia", serif;
@@ -72,15 +104,40 @@
   --qi-radius-sm: 6px;
   --qi-radius-md: 10px;
   --qi-radius-lg: 16px;
-  --qi-shadow-card: 0 1px 2px rgba(60, 46, 20, 0.06), 0 4px 14px rgba(60, 46, 20, 0.07);
-  --qi-shadow-raised: 0 2px 4px rgba(60, 46, 20, 0.08), 0 10px 24px rgba(60, 46, 20, 0.10);
-  --qi-max-width: 960px;
+  --qi-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --qi-shadow-raised: 0 2px 4px rgba(0, 0, 0, 0.4), 0 14px 32px rgba(0, 0, 0, 0.35);
+  --qi-shadow-ivory: 0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.35);
+  --qi-wide-width: 1200px;   /* page width: header, home, curriculum, progress */
+  --qi-reading-width: 50rem; /* lesson reading column (800px), never full width */
   --qi-header-height: 56px;
-  --qi-tabbar-height: 60px;
+  --qi-tabbar-height: 64px;
+
+  /* -- decorative: eight-point-star lattice, used at very low opacity -- */
+  --qi-pattern-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23c99a45' stroke-width='1'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3Cpath d='M0 28h11M45 28h11M28 0v11M28 45v11'/%3E%3C/g%3E%3C/svg%3E");
 
   /* -- breakpoints (referenced in comments; media queries can't read
      custom properties, so responsive.css repeats these values) -- */
   --qi-bp-mobile: 390px;
   --qi-bp-tablet: 768px;
   --qi-bp-desktop: 1440px;
+
+  color-scheme: dark;
+}
+
+/* Scoped light context: any panel with this class flips the semantic
+   tokens back to dark-on-ivory, so shared components inside it (progress
+   bars, buttons, text helpers) stay legible without per-component rules. */
+.qi-surface-ivory {
+  --qi-color-surface: var(--qi-ivory-100);
+  --qi-color-surface-alt: #e3d6c0;
+  --qi-color-border: rgba(154, 115, 48, 0.32);
+  --qi-color-text: var(--qi-ink-text);
+  --qi-color-text-muted: #5e5444;
+  --qi-color-secondary: #7a5a26;
+  --qi-color-primary-tint: rgba(154, 115, 48, 0.12);
+  --qi-color-arabic: var(--qi-ink-text);
+  --qi-color-arabic-accent: #7a5a26;
+  color-scheme: light;
+  color: var(--qi-color-text);
+  background: var(--qi-color-surface);
 }

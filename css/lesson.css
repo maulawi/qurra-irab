@@ -1,165 +1,406 @@
 /* ==========================================================================
-   QURRA I'rab — Lesson & word-walkthrough specific styles
+   QURRA I'rab — Lesson page
+
+   Lives in the centred reading column (.qi-lesson-screen, layout.css).
+
+   One rule throughout: ORIGINAL ARABIC MATERIAL sits on warm ivory (the
+   example sentence, the book's own i'rab, the walkthrough words, exercise
+   prompts); ENGLISH/MALAY EXPLANATION stays on the dark ground. Gold is
+   kept for structure (step numbers, labels, dividers), not for Arabic.
+
+   Steps are numbered with a CSS counter, so no markup or data changes.
+   Exercise panels themselves are styled in components.css.
    ========================================================================== */
 
+/* Mixed Arabic/Latin text (option labels, questions, glosses, rule prose):
+   Amiri is placed ahead of the system fallbacks so Arabic words inside
+   English/Malay text render in the app's Arabic typeface rather than the
+   OS's. Latin is unaffected (Work Sans / Lora cover it first). Scoped to
+   the lesson page; other screens keep their Arabic in .qi-arabic. */
+.qi-lesson-screen {
+  --qi-font-ui: "Work Sans", "Amiri", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --qi-font-display: "Lora", "Amiri", "Iowan Old Style", "Georgia", serif;
+  font-family: var(--qi-font-ui);
+  /* Amiri draws small inside its em box; scale fallback glyphs to the
+     primary font's proportions so inline Arabic matches the Latin around
+     it. The value is inherited as a number, so dedicated Arabic blocks
+     opt out below and keep their designed sizes. */
+  font-size-adjust: from-font;
+}
+.qi-lesson-screen .qi-arabic {
+  font-size-adjust: none;
+}
+
+.qi-back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem; /* touch target */
+  margin-bottom: var(--qi-space-3);
+  font-size: var(--qi-font-size-sm);
+  font-weight: 600;
+  color: var(--qi-color-gold-light);
+}
+
+/* -- header: a centred title page closed by a rule with a diamond -- */
 .qi-lesson-header {
-  padding-bottom: var(--qi-space-4);
-  margin-bottom: var(--qi-space-2);
+  position: relative;
+  margin-bottom: var(--qi-space-5);
+  padding: var(--qi-space-2) 0 var(--qi-space-6);
+  text-align: center;
+  border-bottom: 1px solid var(--qi-color-border);
+}
+.qi-lesson-header::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--qi-color-gold);
+  background: var(--qi-color-bg);
+  transform: translateX(-50%) rotate(45deg);
 }
 .qi-lesson-chapter-label {
-  color: var(--qi-color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--qi-space-3);
+  max-width: none;
+  margin: 0 0 var(--qi-space-2) 0;
   font-size: var(--qi-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: var(--qi-space-1);
+  color: var(--qi-color-gold-light);
+}
+.qi-lesson-chapter-label::before,
+.qi-lesson-chapter-label::after {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: var(--qi-color-gold);
 }
 .qi-lesson-title-ar {
-  font-size: var(--qi-font-size-arabic-lg);
-  margin: var(--qi-space-1) 0;
+  max-width: none;
+  margin: 0 0 var(--qi-space-1) 0;
+  font-size: clamp(2.25rem, 8vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.75;
+  text-align: center;
+  text-wrap: balance;
+}
+.qi-lesson-title {
+  max-width: 32em;
+  margin: 0 auto var(--qi-space-3) auto;
+  font-family: var(--qi-font-display);
+  font-size: clamp(1.25rem, 4.2vw, 1.625rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--qi-color-text);
+  text-wrap: balance;
 }
 .qi-lesson-topic {
-  color: var(--qi-color-text-muted);
+  max-width: 40em;
+  margin: 0 auto;
   font-size: var(--qi-font-size-sm);
-  max-width: 48em;
+  line-height: 1.6;
+  color: var(--qi-color-text-muted);
 }
 
 .qi-lesson-progress-chip {
-  display: inline-block;
+  display: table; /* shrink-wraps, so it can be centred */
+  margin: 0 auto var(--qi-space-8) auto;
+  padding: var(--qi-space-1) var(--qi-space-4);
   font-size: var(--qi-font-size-xs);
   font-weight: 600;
-  color: var(--qi-color-secondary);
+  letter-spacing: 0.04em;
+  color: var(--qi-color-gold-light);
   background: var(--qi-color-gold-tint);
+  border: 1px solid var(--qi-color-border);
   border-radius: 999px;
-  padding: var(--qi-space-1) var(--qi-space-3);
-  margin-bottom: var(--qi-space-5);
 }
 
-/* Each major step gets a quiet left accent rule instead of a full-width
-   divider line — reads as "chapter structure" rather than a stack of
-   horizontal rules, and keeps the step's eyebrow + heading anchored to
-   one edge. */
+/* -- steps: numbered label + gold hairline divider, generous spacing -- */
+.qi-lesson {
+  counter-reset: qi-step;
+}
 .qi-lesson-step {
-  border-left: 3px solid var(--qi-color-border);
-  padding-left: var(--qi-space-4);
+  counter-increment: qi-step;
+  margin: 0 0 var(--qi-space-8) 0;
+  padding-bottom: 0; /* layout.css's legacy step padding would stack on the margin */
 }
-.qi-step-concept,
-.qi-step-rule,
-.qi-step-example {
-  border-left-color: var(--qi-color-primary);
+/* The step margin alone sets the rhythm between steps: trailing margins of
+   the last visible block (incl. the walkthrough once its reveal button is
+   hidden) are dropped, so framed steps close with even padding too. */
+.qi-lesson-step > :last-child,
+.qi-walkthrough-rows:has(+ .qi-btn.qi-hidden:last-child) {
+  margin-bottom: 0;
 }
-.qi-step-exercise {
-  border-left-color: var(--qi-color-gold);
-}
-.qi-step-completion {
-  border-left-color: var(--qi-color-secondary);
-}
-
-.qi-step-eyebrow {
-  margin-bottom: var(--qi-space-2);
-}
-
-.qi-example-sentence {
-  text-align: center;
-  background: var(--qi-color-surface);
-  box-shadow: var(--qi-shadow-card);
-  border-radius: var(--qi-radius-md);
-  padding: var(--qi-space-5) var(--qi-space-4);
-  font-size: var(--qi-font-size-arabic-md);
-}
-.qi-example-gloss {
-  text-align: center;
-  font-style: italic;
-  color: var(--qi-color-text-muted);
-}
-
-/* The book's own Arabic i'rab text: full-width RTL block, right-aligned,
-   same surface treatment as the example sentence above it. */
-.qi-irab-ar {
+.qi-lesson-step > .qi-step-eyebrow:first-child,
+.qi-step-exercise .qi-exercise-step-label {
+  display: flex;
+  align-items: center;
+  gap: var(--qi-space-3);
   max-width: none;
-  text-align: start; /* start of an RTL block = right edge */
-  background: var(--qi-color-surface);
-  box-shadow: var(--qi-shadow-card);
-  border-radius: var(--qi-radius-md);
-  padding: var(--qi-space-3) var(--qi-space-4);
+  margin: 0 0 var(--qi-space-4) 0;
+  font-size: var(--qi-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--qi-color-gold-light);
+}
+.qi-lesson-step > .qi-step-eyebrow:first-child::before,
+.qi-step-exercise .qi-exercise-step-label::before {
+  content: counter(qi-step, decimal-leading-zero);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--qi-color-border-strong);
+  border-radius: 50%;
+  font-family: var(--qi-font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--qi-color-gold);
+}
+.qi-lesson-step > .qi-step-eyebrow:first-child::after,
+.qi-step-exercise .qi-exercise-step-label::after {
+  content: "";
+  flex: 1;
+  min-width: 1rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--qi-color-border-strong), transparent);
+}
+
+/* explanation prose (EN/MS) on the dark ground: comfortable measure */
+.qi-step-concept > p:not(.qi-eyebrow),
+.qi-step-rule > p:not(.qi-eyebrow):not(.qi-citation),
+.qi-step-completion > p:not(.qi-eyebrow) {
+  max-width: 38em;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--qi-color-text);
+}
+.qi-step-heading-row {
+  margin-bottom: var(--qi-space-3);
+}
+.qi-lesson .qi-citation {
+  max-width: none;
   margin: 0 0 var(--qi-space-3) 0;
 }
 
-/* Optional per-passage heading when irabAr has several passages. */
-.qi-irab-ar-heading {
-  margin: var(--qi-space-3) 0 var(--qi-space-2) 0;
+/* -- ivory reading panels: original Arabic only -- */
+.qi-example-sentence,
+.qi-irab-ar,
+.qi-exercise-prompt,
+.qi-word-row-ar {
+  --qi-color-arabic: var(--qi-ink-text);
+  color: var(--qi-ink-text);
+  background: var(--qi-ivory-100);
+}
+.qi-example-sentence {
+  max-width: none;
+  margin: 0 0 var(--qi-space-3) 0;
+  padding: var(--qi-space-5) var(--qi-space-5);
+  font-size: clamp(1.75rem, 6vw, 2.25rem);
+  line-height: 2;
+  text-align: center;
+  border: 1px solid rgba(229, 196, 122, 0.6);
+  border-radius: var(--qi-radius-lg);
+  /* inner manuscript rule */
+  box-shadow: inset 0 0 0 5px var(--qi-ivory-100), inset 0 0 0 6px rgba(154, 115, 48, 0.35), var(--qi-shadow-ivory);
+}
+.qi-example-gloss {
+  max-width: none;
+  margin: 0 0 var(--qi-space-1) 0;
+  font-style: italic;
+  text-align: center;
+  color: var(--qi-color-text-muted);
+}
+.qi-example-gloss + .qi-citation {
+  text-align: center;
 }
 
+/* the book's own Arabic i'rab: full-width RTL block */
+.qi-step-example > .qi-eyebrow:not(:first-child) {
+  margin: var(--qi-space-6) 0 var(--qi-space-3) 0;
+  max-width: none;
+}
+.qi-irab-ar {
+  max-width: none;
+  margin: 0 0 var(--qi-space-3) 0;
+  padding: var(--qi-space-4) var(--qi-space-5);
+  font-size: 1.5rem;
+  line-height: 2.2;
+  text-align: start; /* start of an RTL block = right edge */
+  border: 1px solid rgba(229, 196, 122, 0.6);
+  border-radius: var(--qi-radius-md);
+  box-shadow: var(--qi-shadow-ivory);
+}
+.qi-irab-ar-heading {
+  margin: var(--qi-space-4) 0 var(--qi-space-2) 0;
+}
+
+/* -- word-by-word walkthrough: ivory word tile + analysis -- */
 .qi-walkthrough-heading {
-  margin-top: var(--qi-space-5);
+  margin: var(--qi-space-6) 0 var(--qi-space-3) 0;
+  font-size: 1.25rem;
 }
 .qi-walkthrough-rows {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: var(--qi-space-3);
+  margin-bottom: var(--qi-space-4);
 }
 .qi-word-row {
-  display: flex;
-  gap: var(--qi-space-4);
-  align-items: flex-start;
-  background: var(--qi-color-surface);
+  display: grid;
+  grid-template-columns: minmax(6.5rem, max-content) minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--qi-panel-bg);
+  border: 1px solid var(--qi-color-border);
   border-radius: var(--qi-radius-md);
   box-shadow: var(--qi-shadow-card);
-  padding: var(--qi-space-3) var(--qi-space-4);
 }
 .qi-word-row-ar {
-  flex: 0 0 auto;
-  min-width: 110px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 14rem;
+  padding: var(--qi-space-3) var(--qi-space-4);
   font-size: var(--qi-font-size-arabic-md);
+  line-height: 1.8;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.qi-word-row-details {
+  min-width: 0;
+  padding: var(--qi-space-3) var(--qi-space-4);
 }
 .qi-word-row-details p {
+  max-width: none;
   margin: 0 0 var(--qi-space-1) 0;
   font-size: var(--qi-font-size-sm);
+  overflow-wrap: anywhere;
 }
-.qi-word-role { font-weight: 700; font-family: var(--qi-font-display); }
-.qi-word-case { color: var(--qi-color-secondary); }
-.qi-word-reason { color: var(--qi-color-text-muted); }
+.qi-word-role {
+  font-family: var(--qi-font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--qi-color-text);
+}
+.qi-word-row-details .qi-word-case {
+  display: inline-block;
+  padding: 0 var(--qi-space-2);
+  font-size: var(--qi-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--qi-color-gold-light);
+  border: 1px solid var(--qi-color-border-strong);
+  border-radius: 999px;
+}
+.qi-word-sign {
+  color: var(--qi-color-text);
+}
+.qi-word-row-details .qi-word-reason {
+  margin-bottom: 0;
+  line-height: 1.6;
+  color: var(--qi-color-text-muted);
+}
 
-/* -- dual-analysis: two labeled panels + a shared ranking footer -- */
+/* -- two documented readings (e.g. Chapter 23) -- */
 .qi-dual-analysis {
-  margin-top: var(--qi-space-5);
-  background: var(--qi-color-gold-tint);
-  border-radius: var(--qi-radius-md);
-  padding: var(--qi-space-4);
+  margin-top: var(--qi-space-6);
+  padding: var(--qi-space-5);
+  background: rgba(201, 154, 69, 0.06);
+  border: 1px solid var(--qi-color-border-strong);
+  border-radius: var(--qi-radius-lg);
+}
+.qi-dual-analysis > h3 {
+  margin-bottom: 0;
+  font-size: clamp(1.125rem, 3.6vw, 1.375rem);
 }
 .qi-dual-analysis-panels {
   display: grid;
-  grid-template-columns: 1fr; /* stacked on phones; two columns from tablet up, see responsive.css */
-  gap: var(--qi-space-4);
-  margin: var(--qi-space-3) 0;
+  grid-template-columns: minmax(0, 1fr); /* stacked on phones; two columns from tablet up, see responsive.css */
+  gap: var(--qi-space-3);
+  margin: var(--qi-space-4) 0;
 }
 .qi-dual-analysis-panel {
-  background: var(--qi-color-surface);
-  border-radius: var(--qi-radius-sm);
-  padding: var(--qi-space-3);
+  min-width: 0;
+  padding: var(--qi-space-4);
+  background: rgba(17, 17, 15, 0.55);
+  border: 1px solid var(--qi-color-border);
+  border-radius: var(--qi-radius-md);
+}
+.qi-dual-analysis-panel > p {
+  max-width: none;
+  margin: 0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.qi-dual-analysis-panel > .qi-eyebrow {
+  margin-bottom: var(--qi-space-2);
 }
 .qi-dual-analysis-hint {
-  color: var(--qi-color-text-muted);
   font-size: var(--qi-font-size-sm);
   font-style: italic;
-  margin: 0;
+  color: var(--qi-color-text-muted);
 }
 .qi-dual-analysis-ranking {
-  font-style: italic;
+  max-width: none;
   margin: 0;
+  padding-top: var(--qi-space-4);
+  border-top: 1px solid var(--qi-color-border);
+  font-style: italic;
+  line-height: 1.7;
   color: var(--qi-color-secondary);
 }
 
+/* -- completion: a centred closing panel with a diamond on its top rule -- */
+.qi-step-completion {
+  position: relative;
+  padding: var(--qi-space-6) var(--qi-space-5);
+  text-align: center;
+  background: var(--qi-panel-bg);
+  border: var(--qi-panel-border);
+  border-radius: var(--qi-radius-lg);
+  box-shadow: var(--qi-shadow-card);
+}
+.qi-step-completion::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--qi-color-gold);
+  background: var(--qi-color-bg);
+  transform: translateX(-50%) rotate(45deg);
+}
+.qi-step-completion > .qi-step-eyebrow:first-child {
+  justify-content: center;
+}
+.qi-step-completion > .qi-step-eyebrow:first-child::after {
+  display: none;
+}
+.qi-step-completion > p:not(.qi-eyebrow) {
+  margin: 0 auto var(--qi-space-4) auto;
+  max-width: 34em;
+}
+.qi-step-completion > p:not(.qi-eyebrow):last-child {
+  margin-bottom: 0; /* no badge yet: the panel padding closes it evenly */
+}
+.qi-step-completion > .qi-badge {
+  display: inline-block;
+}
+
+/* -- placeholder lessons (no built content) -- */
 .qi-placeholder-title {
   color: var(--qi-color-text-muted);
 }
 .qi-placeholder-body {
   color: var(--qi-color-text-muted);
-}
-
-.qi-back-link {
-  display: inline-block;
-  margin-bottom: var(--qi-space-4);
-  font-size: var(--qi-font-size-sm);
-  font-weight: 600;
 }

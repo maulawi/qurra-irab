@@ -64,7 +64,7 @@ button {
 }
 
 /* Recolor every native form control from browser-default blue to the
-   brand green — a one-line fix for the "bright blue default controls"
+   brand gold — a one-line fix for the "bright blue default controls"
    problem on radios/checkboxes used throughout the exercise engine. */
 input, textarea, select {
   accent-color: var(--qi-color-primary);
@@ -74,6 +74,11 @@ input, textarea, select {
 :focus-visible {
   outline: 2px solid var(--qi-color-primary);
   outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(201, 154, 69, 0.35);
+  color: var(--qi-color-text);
 }
 
 /* Arabic content blocks: always RTL, isolated from surrounding LTR
@@ -86,6 +91,7 @@ input, textarea, select {
   font-family: var(--qi-font-arabic);
   font-size: var(--qi-font-size-arabic);
   line-height: var(--qi-line-height-arabic);
+  color: var(--qi-color-arabic);
 }
 
 .qi-hidden {
