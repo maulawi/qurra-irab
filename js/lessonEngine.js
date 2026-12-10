@@ -113,6 +113,7 @@
     opts = opts || {};
     if (opts.className) node.className = opts.className;
     if (opts.text != null) node.textContent = opts.text;
+    if (opts.mixed != null) global.QIArabicInline.append(node, opts.mixed); // EN/MS text with inline Arabic runs
     if (opts.attrs) Object.keys(opts.attrs).forEach(function (k) { node.setAttribute(k, opts.attrs[k]); });
     return node;
   }
@@ -157,7 +158,7 @@
     wrap.appendChild(renderHeader(chapter, lang));
     wrap.appendChild(renderContentLabelBadge("placeholder", lang));
     wrap.appendChild(el("h2", { className: "qi-placeholder-title", text: t("lesson.placeholderTitle", lang) }));
-    wrap.appendChild(el("p", { className: "qi-placeholder-body", text: bilingual(lesson.concept, lang) }));
+    wrap.appendChild(el("p", { className: "qi-placeholder-body", mixed: bilingual(lesson.concept, lang) }));
     return wrap;
   }
 
@@ -190,7 +191,7 @@
   function renderConcept(lesson, lang) {
     var section = el("section", { className: "qi-lesson-step qi-step-concept" });
     section.appendChild(eyebrow(t("lesson.conceptLabel", lang)));
-    section.appendChild(el("p", { text: bilingual(lesson.concept, lang) }));
+    section.appendChild(el("p", { mixed: bilingual(lesson.concept, lang) }));
     return section;
   }
 
@@ -201,7 +202,7 @@
     var headingRow = el("div", { className: "qi-step-heading-row" });
     headingRow.appendChild(renderContentLabelBadge(rule.contentLabel, lang));
     section.appendChild(headingRow);
-    section.appendChild(el("p", { text: bilingual(rule, lang) }));
+    section.appendChild(el("p", { mixed: bilingual(rule, lang) }));
     var citation = renderCitation(rule.citation, lang);
     if (citation) section.appendChild(citation);
     return section;
@@ -218,7 +219,7 @@
     section.appendChild(headingRow);
 
     section.appendChild(el("p", { className: "qi-arabic qi-example-sentence", attrs: { dir: "rtl", lang: "ar" }, text: ex.arabic }));
-    section.appendChild(el("p", { className: "qi-example-gloss", text: bilingual(ex.gloss, lang) }));
+    section.appendChild(el("p", { className: "qi-example-gloss", mixed: bilingual(ex.gloss, lang) }));
     var citation = renderCitation(ex.citation, lang);
     if (citation) section.appendChild(citation);
 
@@ -267,10 +268,10 @@
       var row = el("div", { className: "qi-word-row" });
       row.appendChild(el("span", { className: "qi-arabic qi-word-row-ar", attrs: { dir: "rtl", lang: "ar" }, text: word.ar }));
       var details = el("div", { className: "qi-word-row-details" });
-      details.appendChild(el("p", { className: "qi-word-role", text: bilingual(word.role, lang) }));
+      details.appendChild(el("p", { className: "qi-word-role", mixed: bilingual(word.role, lang) }));
       details.appendChild(el("p", { className: "qi-word-case", text: word.case }));
-      details.appendChild(el("p", { className: "qi-word-sign", text: bilingual(word.sign, lang) }));
-      details.appendChild(el("p", { className: "qi-word-reason", text: bilingual(word.reason, lang) }));
+      details.appendChild(el("p", { className: "qi-word-sign", mixed: bilingual(word.sign, lang) }));
+      details.appendChild(el("p", { className: "qi-word-reason", mixed: bilingual(word.reason, lang) }));
       row.appendChild(details);
       return row;
     }
@@ -303,11 +304,11 @@
 
       var panelTwo = el("div", { className: "qi-dual-analysis-panel" });
       panelTwo.appendChild(el("p", { className: "qi-eyebrow", text: t("lesson.readingTwoLabel", lang) }));
-      panelTwo.appendChild(el("p", { text: bilingual(ex.dualAnalysis.note, lang) }));
+      panelTwo.appendChild(el("p", { mixed: bilingual(ex.dualAnalysis.note, lang) }));
       panels.appendChild(panelTwo);
 
       callout.appendChild(panels);
-      callout.appendChild(el("p", { className: "qi-dual-analysis-ranking", text: bilingual(ex.dualAnalysis.ranking, lang) }));
+      callout.appendChild(el("p", { className: "qi-dual-analysis-ranking", mixed: bilingual(ex.dualAnalysis.ranking, lang) }));
       section.appendChild(callout);
     }
 
@@ -323,7 +324,7 @@
   function renderCompletion(lesson, chapterId, lang) {
     var section = el("section", { className: "qi-lesson-step qi-step-completion" });
     section.appendChild(eyebrow(t("lesson.completionLabel", lang)));
-    section.appendChild(el("p", { text: bilingual(lesson.completion, lang) }));
+    section.appendChild(el("p", { mixed: bilingual(lesson.completion, lang) }));
     showCompleteBadge(section, chapterId, lang);
     return section;
   }

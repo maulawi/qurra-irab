@@ -191,10 +191,20 @@ and English/Malay prose stay left-to-right throughout.
 as soon as it loads, and again inside `QIState.setLang` on every EN/MS
 switch, before `qi:langchange` fires. `index.html`'s static
 `lang="en"` is only the default before scripts run; `dir` stays `"ltr"`.
-Arabic blocks keep their own `lang="ar"` and are unaffected. (Short
-Arabic words quoted inside an English/Malay sentence — e.g. a question
-prompt — are part of that sentence's translated string and are not
-wrapped separately.) Tested by `tests/document-language-test.js`.
+Arabic blocks keep their own `lang="ar"` and are unaffected. Tested by
+`tests/document-language-test.js`.
+
+**Inline Arabic inside English/Malay text.** Explanations quote Arabic
+words, phrases and example sentences inside an EN/MS sentence (concept,
+rule, word role/sign/reason, dual-analysis note and ranking, completion,
+exercise question, field labels, gloss and explanation). Both engines
+write these strings through `js/arabicInline.js` (`QIArabicInline.append`),
+which keeps the text exactly as stored but wraps every run of Arabic
+script in `<span class="qi-arabic-inline" lang="ar" dir="rtl">`. The
+span is RTL and bidi-isolated in the Arabic typeface (`base.css`); the
+sentence around it stays LTR. Option labels, Practice review lists and
+other screens are not routed through it. Tested by
+`tests/arabic-inline-test.js`.
 
 ## 8. Progress persistence
 

@@ -6,7 +6,8 @@
 //   3. switching EN -> MS updates it immediately
 //   4. switching MS -> EN updates it immediately
 //   5. reload keeps the chosen language and the matching attribute
-//   6. Arabic blocks keep lang="ar" (and are never relabelled)
+//   6. Arabic blocks keep lang="ar" (and are never relabelled); inline
+//      Arabic inside EN/MS sentences is checked by arabic-inline-test.js
 //   7. translation / switch behaviour is unchanged: header buttons,
 //      aria-pressed, translated nav labels, saved storage key, no
 //      console errors
@@ -35,7 +36,10 @@ function check(cond, label, detail) {
 
 async function snapshot(page) {
   return page.evaluate(() => {
-    const arabicish = Array.from(document.querySelectorAll('[lang="ar"]'));
+    // Arabic BLOCKS (lesson Arabic content). Inline Arabic quoted inside the
+    // EN/MS sentence (.qi-arabic-inline) differs by language by design and
+    // is covered by tests/arabic-inline-test.js.
+    const arabicish = Array.from(document.querySelectorAll('[lang="ar"]:not(.qi-arabic-inline)'));
     // Arabic-styled blocks (class contains "arabic") must all carry lang="ar"
     const unmarked = Array.from(document.querySelectorAll('#qi-app-content [class*="arabic"]'))
       .filter(e => !e.closest('[lang="ar"]')).map(e => e.className);
@@ -125,10 +129,10 @@ async function startMixed(page, lang) {
   {
     const { ctx, page } = await newPage(browser, 'en', errors);
     await go(page, '#/lesson/23');
-    const enAr = await page.evaluate(() => Array.from(document.querySelectorAll('[lang="ar"]')).map(e => e.textContent));
+    const enAr = await page.evaluate(() => Array.from(document.querySelectorAll('[lang="ar"]:not(.qi-arabic-inline)')).map(e => e.textContent));
     check(enAr.length > 0, 'lesson 23 has lang="ar" blocks', enAr.length);
     await clickLang(page, 'ms');
-    const msAr = await page.evaluate(() => Array.from(document.querySelectorAll('[lang="ar"]')).map(e => e.textContent));
+    const msAr = await page.evaluate(() => Array.from(document.querySelectorAll('[lang="ar"]:not(.qi-arabic-inline)')).map(e => e.textContent));
     check(JSON.stringify(enAr) === JSON.stringify(msAr), '6. lesson 23 Arabic blocks identical (count, text, lang="ar") after EN->MS', [enAr.length, msAr.length]);
     check(await page.evaluate(() => document.documentElement.lang) === 'ms', 'lesson 23: html lang is ms while Arabic stays ar');
     await ctx.close();

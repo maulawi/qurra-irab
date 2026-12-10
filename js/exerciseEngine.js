@@ -82,6 +82,7 @@
     opts = opts || {};
     if (opts.className) node.className = opts.className;
     if (opts.text != null) node.textContent = opts.text;
+    if (opts.mixed != null) global.QIArabicInline.append(node, opts.mixed); // EN/MS text with inline Arabic runs
     if (opts.html != null) node.innerHTML = opts.html;
     if (opts.attrs) {
       Object.keys(opts.attrs).forEach(function (k) { node.setAttribute(k, opts.attrs[k]); });
@@ -203,7 +204,7 @@
 
     exercise.fields.forEach(function (field) {
       var fieldWrap = el("div", { className: "qi-exercise-field" });
-      fieldWrap.appendChild(el("div", { className: "qi-exercise-field-label", text: bilingual(field.question, lang) }));
+      fieldWrap.appendChild(el("div", { className: "qi-exercise-field-label", mixed: bilingual(field.question, lang) }));
       var groupName = "qi-ex-" + exercise.id + "-" + field.key;
       var optsWrap = el("div", { className: "qi-exercise-field-options", attrs: { role: "radiogroup" } });
       var wrapsForField = {};
@@ -314,9 +315,9 @@
       wrapper.appendChild(el("p", { className: "qi-arabic qi-exercise-prompt", attrs: { dir: "rtl", lang: "ar" }, text: exercise.promptAr }));
     }
     if (exercise.gloss) {
-      wrapper.appendChild(el("p", { className: "qi-exercise-gloss", text: bilingual(exercise.gloss, lang) }));
+      wrapper.appendChild(el("p", { className: "qi-exercise-gloss", mixed: bilingual(exercise.gloss, lang) }));
     }
-    wrapper.appendChild(el("p", { className: "qi-exercise-question", text: bilingual(exercise.question, lang) }));
+    wrapper.appendChild(el("p", { className: "qi-exercise-question", mixed: bilingual(exercise.question, lang) }));
 
     var shape = renderShape(exercise, lang, opts.revealAnswer === true);
     wrapper.appendChild(shape.element);
@@ -345,7 +346,7 @@
           why.appendChild(el("p", { className: "qi-exercise-rulenote-caption", text: String(opts.ruleNoteCaption) }));
         }
         why.appendChild(el("p", { className: "qi-exercise-rulenote-label", text: t("exercise.whyLabel", lang) + ":" }));
-        why.appendChild(el("p", { text: bilingual(exercise.ruleNote, lang) }));
+        why.appendChild(el("p", { mixed: bilingual(exercise.ruleNote, lang) }));
         feedback.appendChild(why);
       }
 

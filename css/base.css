@@ -94,6 +94,23 @@ input, textarea, select {
   color: var(--qi-color-arabic);
 }
 
+/* Arabic words, phrases and example sentences quoted INSIDE an English or
+   Malay sentence (js/arabicInline.js wraps each run, with lang="ar"
+   dir="rtl"). Only the run is RTL and isolated; the sentence around it
+   stays LTR. Same Arabic typeface as .qi-arabic, sized relative to the
+   surrounding text (Amiri draws small inside its em box) instead of the
+   fixed block size, and colour inherited so it suits every panel. */
+.qi-arabic-inline {
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-family: var(--qi-font-arabic);
+  font-size-adjust: none;
+  font-size: 1.2em;
+  line-height: 1;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
 .qi-hidden {
   display: none !important;
 }
