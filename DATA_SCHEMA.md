@@ -453,4 +453,45 @@ Storage key: `qurra-irab:progress:v1`.
 ```
 
 Language preference is a separate, simpler key (`qurra-irab:lang:v1`,
-in `state.js`), holding just `"en"` or `"ms"`.
+in `state.js`), holding just `"en"` or `"ms"`. `state.js` also mirrors it
+onto `<html lang>`; that is not stored anywhere else.
+
+Practice (§6) adds **no** storage key and never writes to either key
+above.
+
+## 6. Practice V1 — in-memory shapes only (completed locally, not deployed)
+
+Practice has **no persisted schema and no data file of its own**: there
+is nothing to migrate and nothing in `localStorage`. Its questions are
+the `lesson.exercises[]` items of §4, used by reference and never
+copied or edited. Listed here so nobody mistakes these shapes for
+stored records.
+
+**Bank reference** (`QIPracticeBank`):
+
+```js
+{ chapterId: number, exerciseId: string, key: "<chapterId>:<exerciseId>",
+  exercise: /* the original §4 exercise object */ }
+```
+
+Eligible: every exercise except the keys in
+`QIPracticeBank.EXCLUDED_KEYS` — currently only `"42:ex42-independent"`.
+99 questions in total.
+
+**Session results** (`QIPracticeSession.getResults()` / `end().results`,
+memory only):
+
+```js
+{
+  mode: "chapter" | "mixed",
+  chapterId: number | null,        // Chapter Practice
+  requestedCount: 5 | 10 | 20 | null, // Mixed Practice
+  total: number, attempted: number, correct: number, incorrect: number,
+  accuracy: number,                // % of attempted, rounded; 0 if none
+  incorrectItems: [{ chapterId, exerciseId, key, index, answer }],
+  complete: boolean                // false when ended early
+}
+```
+
+`answer` has the same form as the exercise's answer shape (§4a string,
+§4b object). All of this is discarded on reload.

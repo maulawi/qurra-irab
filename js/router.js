@@ -10,6 +10,11 @@
      #/dashboard        -> dashboard
      #/curriculum       -> curriculum browser
      #/lesson/:id       -> lesson page for chapter :id
+     #/practice         -> practice setup
+     #/practice/session -> the active practice session
+     #/practice/results -> results of the last finished session
+                           (any other #/practice/... path is replaced
+                           with #/practice)
      #/progress         -> progress page
 
    Re-renders the current route on both hashchange and qi:langchange, so
@@ -47,6 +52,20 @@
       case "lesson":
         global.QINavigation.render(navEl, "curriculum", lang);
         global.QIRender.renderLessonPage(contentEl, parsed.params[0], lang);
+        break;
+      case "practice":
+        // #/practice (setup), #/practice/session, #/practice/results.
+        // Any other sub-path is replaced — not pushed — with the setup
+        // page; the replace fires hashchange, which renders it. The view
+        // itself redirects session/results when there is nothing in
+        // memory to show (e.g. after a reload).
+        var screen = parsed.params[0] || "setup";
+        if (parsed.params.length > 1 || (screen !== "setup" && screen !== "session" && screen !== "results")) {
+          global.location.replace("#/practice");
+          return;
+        }
+        global.QINavigation.render(navEl, "practice", lang);
+        global.QIPracticeView.render(contentEl, lang, screen);
         break;
       case "progress":
         global.QINavigation.render(navEl, "progress", lang);

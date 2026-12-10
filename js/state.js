@@ -27,6 +27,16 @@
     }
   }
 
+  // Keeps <html lang> in step with the interface language, so screen
+  // readers pronounce the EN/MS text correctly and browsers detect the
+  // right page language. Arabic blocks carry their own lang="ar" and are
+  // not affected.
+  function applyDocumentLang(lang) {
+    if (global.document && global.document.documentElement) {
+      global.document.documentElement.lang = lang;
+    }
+  }
+
   function setLang(lang) {
     var normalized = (lang === "ms") ? "ms" : "en";
     try {
@@ -34,6 +44,7 @@
     } catch (err) {
       // Non-fatal: language just won't persist across reloads this time.
     }
+    applyDocumentLang(normalized);
     global.dispatchEvent(new CustomEvent("qi:langchange", { detail: { lang: normalized } }));
     return normalized;
   }
@@ -43,6 +54,10 @@
       callback(evt.detail.lang);
     });
   }
+
+  // on load: the saved language (index.html's static lang="en" is only
+  // the default before this script runs)
+  applyDocumentLang(getLang());
 
   global.QIState = {
     getLang: getLang,

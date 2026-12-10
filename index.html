@@ -22,6 +22,8 @@
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/lesson.css" />
   <link rel="stylesheet" href="css/responsive.css" />
+  <!-- practice.css: scoped to .qi-practice-screen, carries its own media queries -->
+  <link rel="stylesheet" href="css/practice.css" />
   <!-- home.css last: it scopes its own overrides and must win over the media-query rules above -->
   <link rel="stylesheet" href="css/home.css" />
 </head>
@@ -59,8 +61,13 @@
   <script src="js/exerciseEngine.js"></script>
   <script src="js/lessonEngine.js"></script>
 
+  <!-- Practice: read-only question bank + in-memory session (no storage) -->
+  <script src="js/practiceBank.js"></script>
+  <script src="js/practiceSession.js"></script>
+
   <script src="js/navigation.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/practiceView.js"></script>
 
   <script src="js/router.js"></script>
   <script src="js/main.js"></script>

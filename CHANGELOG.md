@@ -1,5 +1,50 @@
 # Changelog
 
+## Unreleased — Practice V1 (completed locally, not deployed)
+
+Built and tested locally; **not committed and not on the live site**.
+Release needs separate approval.
+
+### Added
+
+- **Practice tab** (`#/practice`, `#/practice/session`,
+  `#/practice/results`): Chapter Practice (one chapter, every eligible
+  question once, random order) and Mixed Practice (5 / 10 / 20 across
+  all 48 chapters). One question at a time, immediate feedback with the
+  correct answer and the lesson's explanation, End practice with
+  confirmation, results (accuracy over attempted questions), a review of
+  incorrect answers, Practise again.
+- `js/practiceBank.js`, `js/practiceSession.js`, `js/practiceView.js`,
+  `css/practice.css`. 99 eligible questions; `42:ex42-independent`
+  excluded (it refers to the lesson page).
+- `QIExerciseEngine.grade(exercise, answer)` and an optional `opts`
+  argument to `QIExerciseEngine.render` (`recordProgress`, `showRetry`,
+  `revealAnswer`, `label`, `ruleNoteCaption`). Lessons pass no options and
+  behave exactly as before.
+- EN/MS strings for Practice (`practice.*`, `nav.practice`).
+- Tests: `tests/practice-test.js`, `tests/practice-ui-test.js`,
+  `tests/practice-session-test.js`, `tests/document-language-test.js`,
+  and the earlier lesson regressions moved from a local scratch folder
+  into `tests/` (`lesson-feedback-test.js`, `lesson-progress-test.js`,
+  `lesson-regression-test.js`, `lesson-layout-qa-test.js`,
+  `keyboard-focus-test.js`, `layout-sweep-test.js`) — portable paths,
+  base URL as an argument, optional `CHROMIUM_PATH`, exit codes 0/1/2.
+
+### Changed
+
+- `<html lang>` now follows the interface language (`en` / `ms`) on load
+  and on every switch (`js/state.js`). Previously it stayed `en` in
+  Malay. Arabic blocks keep `lang="ar"`.
+- Navigation has four destinations (Home, Curriculum, Practice,
+  Progress) in the desktop header and the mobile tab bar.
+- `tests/qa-smoke-test.js` updated for the Practice tab.
+
+### Not changed
+
+- Lesson content, Arabic text, answer keys and explanations
+  (`js/lessonData.js` untouched); lesson grading and progress behaviour;
+  storage keys. Practice writes no storage and no progress.
+
 ## Unreleased — UI redesign (scholarly visual direction)
 
 This is a **visual redesign of the existing prototype**, done in response to

@@ -48,7 +48,10 @@ function fail(label, detail) { failures.push(label + (detail ? (' :: ' + detail)
   if (h1 && h1.length > 0) ok('Dashboard loaded with an h1 (" ' + h1 + ' ")'); else fail('Dashboard h1 missing');
 
   const navLinks = await page.$$eval('.qi-nav-link', els => els.map(e => e.textContent.trim()));
-  if (navLinks.length === 3) ok('Nav has 3 links: ' + navLinks.join(', ')); else fail('Nav link count wrong', JSON.stringify(navLinks));
+  if (navLinks.length === 4) ok('Nav has 4 links: ' + navLinks.join(', ')); else fail('Nav link count wrong', JSON.stringify(navLinks));
+  const navHrefs = await page.$$eval('.qi-nav-link', els => els.map(e => e.getAttribute('href')));
+  const expectedHrefs = ['#/dashboard', '#/curriculum', '#/practice', '#/progress'];
+  if (JSON.stringify(navHrefs) === JSON.stringify(expectedHrefs)) ok('Nav order is Home | Curriculum | Practice | Progress'); else fail('Nav order wrong', JSON.stringify(navHrefs));
 
   // 2. Curriculum browser: all 48 chapters present
   await page.click('a.qi-nav-link[href="#/curriculum"]');

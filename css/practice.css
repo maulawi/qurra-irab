@@ -1,0 +1,744 @@
+/* ==========================================================================
+   QURRA I'rab — Practice screens (js/practiceView.js)
+
+   Everything here is scoped to .qi-practice-screen, so no other page
+   changes. Built from the existing tokens and patterns: the dark panel
+   (chapter cards / exercise panels), the gold diamond (curriculum tiers)
+   and the selectable row (exercise options).
+
+   Layout: the two modes stack on phones and tablets; from 1024px the
+   chapter picker takes the wide column and Mixed Practice sits beside it.
+   ========================================================================== */
+
+/* Inline Arabic inside English/Malay text renders in Amiri, matching the
+   lesson page (same rule as lesson.css, scoped to this screen). */
+.qi-practice-screen {
+  --qi-font-ui: "Work Sans", "Amiri", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --qi-font-display: "Lora", "Amiri", "Iowan Old Style", "Georgia", serif;
+  font-family: var(--qi-font-ui);
+  font-size-adjust: from-font;
+}
+.qi-practice-screen .qi-arabic {
+  font-size-adjust: none;
+}
+
+.qi-practice-intro {
+  max-width: 46em;
+  margin-bottom: var(--qi-space-6);
+  color: var(--qi-color-text-muted);
+}
+
+.qi-practice-modes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qi-space-5);
+  align-items: start;
+}
+.qi-practice-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--qi-space-4);
+}
+
+/* -- mode panels -- */
+.qi-practice-mode {
+  min-width: 0;
+  padding: var(--qi-space-5);
+  background: var(--qi-panel-bg);
+  border: 1px solid var(--qi-color-border);
+  border-radius: var(--qi-radius-lg);
+  box-shadow: var(--qi-shadow-card);
+  transition: border-color 0.15s ease;
+}
+.qi-practice-mode--active {
+  border-color: var(--qi-color-gold);
+}
+.qi-practice-mode > h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--qi-space-3);
+  margin: 0 0 var(--qi-space-2) 0;
+  font-size: clamp(1.375rem, 4.6vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.qi-practice-mode > h2::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--qi-color-gold);
+  transform: rotate(45deg);
+}
+.qi-practice-mode--active > h2::before {
+  background: var(--qi-color-gold);
+}
+.qi-practice-mode-desc {
+  max-width: 46em;
+  margin: 0 0 var(--qi-space-4) 0;
+  color: var(--qi-color-text-muted);
+  font-size: var(--qi-font-size-sm);
+  line-height: 1.6;
+}
+
+.qi-practice-status {
+  max-width: none;
+  margin: var(--qi-space-4) 0 0 0;
+  padding-top: var(--qi-space-3);
+  border-top: 1px solid var(--qi-color-border);
+  font-size: var(--qi-font-size-sm);
+  font-weight: 600;
+  color: var(--qi-color-text-muted);
+  overflow-wrap: anywhere;
+}
+.qi-practice-mode--active .qi-practice-status {
+  color: var(--qi-color-gold-light);
+}
+
+.qi-practice-mode-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qi-space-3);
+  margin-top: var(--qi-space-4);
+  padding-top: var(--qi-space-3);
+  border-top: 1px solid var(--qi-color-border);
+}
+.qi-practice-mode-foot > .qi-practice-status {
+  flex: 1 1 14rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.qi-practice-start {
+  flex: 0 0 auto;
+}
+
+/* -- banners (session in progress, notices, last results) -- */
+.qi-practice-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qi-space-3);
+  margin: 0 0 var(--qi-space-5) 0;
+  padding: var(--qi-space-3) var(--qi-space-4);
+  border: 1px solid var(--qi-color-border-strong);
+  border-radius: var(--qi-radius-md);
+  background: var(--qi-color-primary-tint);
+}
+.qi-practice-banner > p {
+  flex: 1 1 16rem;
+  max-width: none;
+  margin: 0;
+  font-size: var(--qi-font-size-sm);
+  line-height: 1.6;
+}
+.qi-practice-banner--notice {
+  background: transparent;
+  border-style: dashed;
+}
+.qi-practice-banner--notice > p {
+  color: var(--qi-color-text-muted);
+}
+
+/* -- tier groups (collapsible) -- */
+.qi-practice-picker {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--qi-color-border);
+}
+.qi-practice-tier {
+  border-bottom: 1px solid var(--qi-color-border);
+}
+.qi-practice-tier-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--qi-space-1) var(--qi-space-3);
+  min-height: 3rem; /* comfortable touch target */
+  padding: var(--qi-space-2) var(--qi-space-1);
+  cursor: pointer;
+  list-style: none;
+}
+.qi-practice-tier-summary::-webkit-details-marker { display: none; }
+.qi-practice-tier-summary::before {
+  /* chevron: points right when closed, down when open */
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: 0 0.15rem;
+  border-right: 2px solid var(--qi-color-gold);
+  border-bottom: 2px solid var(--qi-color-gold);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+.qi-practice-tier[open] > .qi-practice-tier-summary::before {
+  transform: rotate(45deg);
+}
+.qi-practice-tier-summary:hover .qi-practice-tier-name {
+  color: var(--qi-color-gold-light);
+}
+.qi-practice-tier-summary:focus-visible {
+  outline: 2px solid var(--qi-color-gold-light);
+  outline-offset: 2px;
+  border-radius: var(--qi-radius-md);
+}
+.qi-practice-tier-name {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-family: var(--qi-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.qi-practice-tier-meta {
+  flex: none;
+  font-size: var(--qi-font-size-xs);
+  color: var(--qi-color-text-muted);
+}
+/* a collapsed tier that holds the chosen chapter keeps a gold marker */
+.qi-practice-tier--has-selection > .qi-practice-tier-summary .qi-practice-tier-meta::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: var(--qi-space-2);
+  vertical-align: 0.05em;
+  border-radius: 50%;
+  background: var(--qi-color-gold);
+}
+
+.qi-practice-chapter-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qi-space-2);
+  padding: var(--qi-space-1) 0 var(--qi-space-4) 0;
+}
+
+/* -- chapter rows (selectable, like exercise options) -- */
+/* The count sits under the title so the title gets the full row width;
+   only single-column rows of 480–767px put it at the right edge (see the
+   media query below). */
+.qi-practice-chapter {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "radio num body"
+    "radio num count";
+  align-items: center;
+  gap: var(--qi-space-1) var(--qi-space-3);
+  min-width: 0;
+  min-height: 3rem;
+  padding: var(--qi-space-2) var(--qi-space-3);
+  border: 1px solid var(--qi-color-border);
+  border-radius: var(--qi-radius-md);
+  background: rgba(17, 17, 15, 0.45);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.qi-practice-chapter:hover {
+  border-color: var(--qi-color-border-strong);
+}
+/* keyboard focus only, so a mouse click shows the selected state alone */
+.qi-practice-chapter:has(input:focus-visible),
+.qi-practice-size:has(input:focus-visible) {
+  outline: 2px solid var(--qi-color-gold-light);
+  outline-offset: 2px;
+}
+.qi-practice-chapter input[type="radio"] { grid-area: radio; }
+.qi-practice-chapter-num { grid-area: num; }
+.qi-practice-chapter-body { grid-area: body; }
+.qi-practice-count { grid-area: count; justify-self: start; }
+.qi-practice-chapter input[type="radio"],
+.qi-practice-size input[type="radio"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--qi-color-gold);
+}
+.qi-practice-chapter--selected {
+  border-color: var(--qi-color-gold);
+  background: var(--qi-color-primary-tint);
+  box-shadow: inset 3px 0 0 var(--qi-color-gold);
+}
+.qi-practice-chapter--empty {
+  cursor: default;
+  opacity: 0.6;
+}
+.qi-practice-chapter-num {
+  flex: none;
+  min-width: 1.75rem;
+  font-family: var(--qi-font-display);
+  font-size: var(--qi-font-size-lg);
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  color: var(--qi-color-gold-light);
+  font-variant-numeric: tabular-nums;
+}
+.qi-practice-chapter-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.qi-practice-chapter-title {
+  font-size: var(--qi-font-size-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.qi-practice-chapter-ar {
+  max-width: none;
+  margin: 0;
+  font-size: var(--qi-font-size-arabic);
+  line-height: 1.7;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.qi-practice-count {
+  flex: none;
+  padding: 2px var(--qi-space-2);
+  border: 1px solid var(--qi-color-border);
+  border-radius: 999px;
+  font-size: var(--qi-font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--qi-color-text-muted);
+}
+.qi-practice-chapter--selected .qi-practice-count {
+  border-color: var(--qi-color-gold);
+  color: var(--qi-color-gold-light);
+}
+
+/* -- mixed set sizes -- */
+.qi-practice-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--qi-space-2);
+}
+.qi-practice-size {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 4.5rem;
+  padding: var(--qi-space-2);
+  border: 1px solid var(--qi-color-border);
+  border-radius: var(--qi-radius-md);
+  background: rgba(17, 17, 15, 0.45);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.qi-practice-size:hover {
+  border-color: var(--qi-color-border-strong);
+}
+/* the native radio stays focusable and announced, but is drawn as the chip */
+.qi-practice-size input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.qi-practice-size-num {
+  font-family: var(--qi-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.qi-practice-size-unit {
+  font-size: var(--qi-font-size-xs);
+  color: var(--qi-color-text-muted);
+}
+.qi-practice-size--selected {
+  border-color: var(--qi-color-gold);
+  background: var(--qi-color-primary-tint);
+  box-shadow: inset 0 -3px 0 var(--qi-color-gold);
+}
+.qi-practice-size--selected .qi-practice-size-num {
+  color: var(--qi-color-gold-light);
+}
+
+/* single-column rows wide enough for the count at the right edge; the
+   two-column list from 768px goes back to the count under the title */
+@media (min-width: 480px) and (max-width: 767.98px) {
+  .qi-practice-chapter {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "radio num body count";
+  }
+}
+
+@media (min-width: 768px) {
+  .qi-practice-chapter-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .qi-practice-modes {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: var(--qi-space-6);
+  }
+  .qi-practice-side {
+    position: sticky;
+    top: calc(var(--qi-header-height) + var(--qi-space-5));
+  }
+}
+
+/* ==========================================================================
+   Session and results: the centred reading column, like a lesson page
+   ========================================================================== */
+.qi-practice-session,
+.qi-practice-results {
+  max-width: var(--qi-reading-width);
+  margin: 0 auto;
+}
+
+.qi-practice-session-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--qi-space-3) var(--qi-space-4);
+  margin-bottom: var(--qi-space-5);
+}
+.qi-practice-session-head .qi-practice-session-config {
+  margin-bottom: 0;
+}
+.qi-practice-session-titles {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.qi-practice-session-titles > h1 {
+  margin-bottom: var(--qi-space-2);
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.qi-practice-session-titles > h1::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-bottom: var(--qi-space-4);
+  border-radius: 2px;
+  background: var(--qi-color-gold);
+}
+.qi-practice-session-config {
+  max-width: none;
+  margin: 0 0 var(--qi-space-4) 0;
+  color: var(--qi-color-text-muted);
+  font-size: var(--qi-font-size-sm);
+  overflow-wrap: anywhere;
+}
+.qi-practice-end {
+  flex: 0 0 auto;
+}
+
+.qi-practice-progress {
+  margin-bottom: var(--qi-space-5);
+}
+.qi-practice-progress .qi-progress-bar-row {
+  gap: var(--qi-space-3);
+}
+.qi-practice-position {
+  font-weight: 600;
+  color: var(--qi-color-gold-light);
+}
+.qi-practice-position:focus-visible {
+  outline: 2px solid var(--qi-color-gold-light);
+  outline-offset: 2px;
+}
+.qi-practice-answered {
+  color: var(--qi-color-text-muted);
+}
+
+/* the question panel itself is the engine's .qi-exercise; only small
+   additions here */
+.qi-practice-question .qi-exercise-step-label {
+  overflow-wrap: anywhere;
+}
+.qi-practice-question .qi-exercise-feedback:focus {
+  outline: none;
+}
+.qi-practice-question .qi-exercise-feedback:focus-visible {
+  outline: 2px solid var(--qi-color-gold-light);
+  outline-offset: 2px;
+}
+.qi-practice-question > .qi-exercise-actions:has(> .qi-hidden:only-child) {
+  display: none; /* nothing left in the actions row after grading */
+}
+.qi-exercise-rulenote-caption {
+  margin: 0 0 var(--qi-space-2) 0;
+  font-size: var(--qi-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.qi-practice-after:empty {
+  display: none;
+}
+.qi-practice-after {
+  margin-top: var(--qi-space-4);
+}
+.qi-practice-next-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--qi-space-4);
+}
+
+/* -- answer blocks (session "Correct answer"; review "Your answer") -- */
+.qi-practice-answer {
+  min-width: 0;
+  padding: var(--qi-space-3) var(--qi-space-4);
+  border: 1px solid var(--qi-color-border);
+  border-radius: var(--qi-radius-md);
+  background: rgba(17, 17, 15, 0.45);
+}
+.qi-practice-answer--correct {
+  border-color: rgba(159, 209, 176, 0.35);
+}
+.qi-practice-answer-label {
+  max-width: none;
+  margin: 0 0 var(--qi-space-1) 0;
+  font-size: var(--qi-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--qi-color-secondary);
+}
+.qi-practice-answer--correct .qi-practice-answer-label {
+  color: var(--qi-color-success-text);
+}
+.qi-practice-answer-value {
+  max-width: none;
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+.qi-practice-answer-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px var(--qi-space-4);
+  margin: 0;
+}
+.qi-practice-answer-fields dt {
+  margin-top: var(--qi-space-2);
+  font-size: var(--qi-font-size-xs);
+  color: var(--qi-color-text-muted);
+  overflow-wrap: anywhere;
+}
+.qi-practice-answer-fields dt:first-child {
+  margin-top: 0;
+}
+.qi-practice-answer-fields dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+.qi-practice-part-mark {
+  display: inline-block;
+  margin-inline-end: var(--qi-space-2);
+  font-weight: 700;
+}
+.qi-practice-part--correct .qi-practice-part-mark { color: var(--qi-color-success-text); }
+.qi-practice-part--incorrect .qi-practice-part-mark { color: var(--qi-color-error-text); }
+
+/* -- results -- */
+.qi-practice-results-status {
+  max-width: none;
+  margin: 0 0 var(--qi-space-5) 0;
+  font-weight: 600;
+}
+.qi-practice-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--qi-space-2);
+}
+.qi-practice-stat {
+  min-width: 0;
+  padding: var(--qi-space-4) var(--qi-space-2);
+  text-align: center;
+  background: var(--qi-panel-bg);
+  border: var(--qi-panel-border);
+  border-radius: var(--qi-radius-lg);
+  box-shadow: var(--qi-shadow-card);
+}
+.qi-practice-stat--accuracy {
+  grid-column: 1 / -1;
+}
+.qi-practice-stat-value {
+  max-width: none;
+  margin: 0;
+  font-family: var(--qi-font-display);
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.qi-practice-stat--accuracy .qi-practice-stat-value { color: var(--qi-color-gold-light); }
+.qi-practice-stat--correct .qi-practice-stat-value { color: var(--qi-color-success-text); }
+.qi-practice-stat--incorrect .qi-practice-stat-value { color: var(--qi-color-error-text); }
+.qi-practice-stat-label {
+  max-width: none;
+  margin: var(--qi-space-1) 0 0 0;
+  font-size: var(--qi-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--qi-color-text-muted);
+  overflow-wrap: anywhere;
+}
+.qi-practice-accuracy-note {
+  max-width: none;
+  margin: var(--qi-space-3) 0 var(--qi-space-5) 0;
+  font-size: var(--qi-font-size-sm);
+  color: var(--qi-color-text-muted);
+}
+.qi-practice-results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qi-space-3);
+  margin-bottom: var(--qi-space-6);
+}
+.qi-practice-all-correct {
+  max-width: none;
+  padding: var(--qi-space-4);
+  border: 1px solid rgba(159, 209, 176, 0.35);
+  border-radius: var(--qi-radius-md);
+  background: var(--qi-color-success-bg);
+  color: var(--qi-color-success-text);
+  font-weight: 600;
+}
+
+.qi-practice-review {
+  padding-top: var(--qi-space-5);
+  border-top: 1px solid var(--qi-color-border);
+}
+.qi-practice-review > h2 {
+  margin: 0 0 var(--qi-space-4) 0;
+  font-size: clamp(1.375rem, 4.6vw, 1.75rem);
+  font-weight: 600;
+}
+.qi-practice-review > h2:focus {
+  outline: none;
+}
+.qi-practice-review-item {
+  margin-bottom: var(--qi-space-5);
+  padding: var(--qi-space-5);
+  background: var(--qi-panel-bg);
+  border: var(--qi-panel-border);
+  border-radius: var(--qi-radius-lg);
+  box-shadow: var(--qi-shadow-card);
+}
+.qi-practice-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qi-space-1) var(--qi-space-3);
+  max-width: none;
+  margin: 0;
+  font-size: var(--qi-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--qi-color-secondary);
+}
+.qi-practice-review-chapter {
+  color: var(--qi-color-text-muted);
+  overflow-wrap: anywhere;
+}
+.qi-practice-review-question {
+  max-width: none;
+  margin: var(--qi-space-3) 0;
+  font-family: var(--qi-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.qi-practice-review-answers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qi-space-3);
+}
+.qi-practice-review-why {
+  margin-top: var(--qi-space-4);
+  padding-top: var(--qi-space-3);
+  border-top: 1px solid var(--qi-color-border);
+}
+.qi-practice-review-why p {
+  max-width: none;
+}
+.qi-practice-review-why .qi-exercise-rulenote-label {
+  margin-bottom: 0;
+}
+
+/* -- confirmation dialog -- */
+.qi-practice-dialog {
+  width: min(32rem, calc(100vw - 2 * var(--qi-space-4)));
+  max-width: none;
+  padding: var(--qi-space-5);
+  color: var(--qi-color-text);
+  background: var(--qi-color-surface-alt);
+  background-image: var(--qi-panel-bg);
+  border: var(--qi-panel-border);
+  border-radius: var(--qi-radius-lg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.qi-practice-dialog::backdrop {
+  background: rgba(8, 8, 7, 0.72);
+}
+.qi-practice-dialog > h2 {
+  margin: 0 0 var(--qi-space-3) 0;
+  font-size: var(--qi-font-size-xl);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.qi-practice-dialog > p {
+  max-width: none;
+  margin: 0 0 var(--qi-space-5) 0;
+  color: var(--qi-color-text-muted);
+  line-height: 1.6;
+}
+.qi-practice-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--qi-space-3);
+}
+
+@media (min-width: 640px) {
+  .qi-practice-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .qi-practice-stat--accuracy {
+    grid-column: auto;
+  }
+  .qi-practice-review-answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qi-practice-tier-summary::before,
+  .qi-practice-mode,
+  .qi-practice-chapter,
+  .qi-practice-size {
+    transition: none;
+  }
+}

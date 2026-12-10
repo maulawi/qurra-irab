@@ -59,6 +59,14 @@ Every module attaches one global object to `window` (e.g. `QIData`,
 order in `index.html` is load-order and matters** — see the comment
 block at the top of `index.html` for the dependency reasoning.
 
+**Practice V1 modules** (not in the diagram above; completed locally,
+not yet deployed — see §11): `practiceBank.js` (`QIPracticeBank`) and
+`practiceSession.js` (`QIPracticeSession`) load after `lessonEngine.js`;
+`practiceView.js` (`QIPracticeView`) loads after `render.js` and before
+`router.js`. They read from `QILessons` / `QICurriculum` and draw
+questions through `exerciseEngine.js`; nothing else depends on them
+except the router.
+
 ## 3. Why curriculum metadata and lesson content are separate files
 
 `js/curriculum.js` holds **only** facts the source-book audit verified:
@@ -135,6 +143,21 @@ both shapes. A future free-text type (explicitly deferred — see
 third shape alongside these two; nothing else in the engine would need
 to change.
 
+**Grading as a function, and opt-in options (added for Practice).** The
+two grading rules are also exposed as `QIExerciseEngine.grade(exercise,
+answer)`, which the rendered shapes use too, so Practice and lessons
+cannot drift apart. `QIExerciseEngine.render(exercise, lessonId, lang,
+onGraded, opts)` takes an optional fifth argument; lessons never pass it,
+so their behaviour is unchanged:
+
+| Option | Effect |
+|---|---|
+| `recordProgress: false` | never calls `QIProgress.recordExercise` |
+| `showRetry: false` | no "Try again" control; the graded answer stays locked |
+| `revealAnswer: true` | multi-part answers are marked field by field against the single accepted combination and each field's right option is shown (grading itself stays all-or-nothing); single-choice already shows the right option on a wrong answer |
+| `label: string` | replaces the Guided/Independent label (e.g. "Question 3 of 10") |
+| `ruleNoteCaption: string` | a caption above the explanation; the explanation text is never changed |
+
 ## 6. Routing
 
 `router.js` implements plain hash routing:
@@ -143,11 +166,15 @@ to change.
 - `#/curriculum`
 - `#/lesson/:id`
 - `#/progress`
+- `#/practice`, `#/practice/session`, `#/practice/results` (Practice V1,
+  see §11; any other `#/practice/...` is replaced with `#/practice`)
 
 Reloading on any of these URLs lands back on the same screen — required
 for a static GitHub Pages site with no server-side routing. Switching
 language (`state.js`'s `qi:langchange` event) re-renders the current
-route in place without a navigation.
+route in place without a navigation. (Exception, by design: Practice
+session and results state is memory-only, so after a reload those two
+routes send the learner back to `#/practice` with a short notice.)
 
 ## 7. RTL / LTR handling
 
@@ -158,6 +185,16 @@ lang="ar"` set directly on the element by the JS that builds it
 line of defense). This keeps Arabic words, sentences, and word-by-word
 analysis rows rendering correctly right-to-left while nav bars, buttons,
 and English/Malay prose stay left-to-right throughout.
+
+**`<html lang>` follows the interface language.** `state.js` sets
+`document.documentElement.lang` to the saved language (`"en"` or `"ms"`)
+as soon as it loads, and again inside `QIState.setLang` on every EN/MS
+switch, before `qi:langchange` fires. `index.html`'s static
+`lang="en"` is only the default before scripts run; `dir` stays `"ltr"`.
+Arabic blocks keep their own `lang="ar"` and are unaffected. (Short
+Arabic words quoted inside an English/Malay sentence — e.g. a question
+prompt — are part of that sentence's translated string and are not
+wrapped separately.) Tested by `tests/document-language-test.js`.
 
 ## 8. Progress persistence
 
@@ -173,6 +210,10 @@ lessons. `prereq[]` in `curriculum.js` is kept as advisory sequencing
 data only. Availability is independent of completion: nothing is marked
 complete automatically, and recommended-next still picks the lowest-numbered
 built lesson not yet complete.
+
+Practice (§11) never writes here or anywhere else: it renders exercises
+with `recordProgress: false`, so practice answers create no exercise
+records and never complete a lesson.
 
 ## 9. Honest QA status
 
@@ -1062,8 +1103,9 @@ hardcodes a pixel spacing value outside of a handful of breakpoint-
 specific tweaks in `responsive.css`.
 
 **Navigation pattern.** `js/navigation.js` always renders both a
-desktop inline-link header row (`.qi-nav-links-desktop`, 3 links) and
-a fixed bottom tab bar (`.qi-tabbar`, same 3 destinations, icon +
+desktop inline-link header row (`.qi-nav-links-desktop`, 3 links — 4
+with Practice V1: Home, Curriculum, Practice, Progress) and
+a fixed bottom tab bar (`.qi-tabbar`, same destinations, icon +
 label) into the DOM on every page load. `css/responsive.css` is the
 only place that decides which one is visible, via two plain media
 queries at the 768px breakpoint — there is no JS resize listener or
@@ -1078,3 +1120,79 @@ desaturated colors, a lock icon, a left accent bar) to visually
 distinguish available / locked / not-yet-built chapters at a glance;
 the underlying logic deciding which state a chapter is in was not
 touched.
+
+## 11. Practice V1 (completed locally, not yet deployed)
+
+**Release status:** built and tested locally in Phases 2–4 plus a
+pre-release pass (2026-12); **not committed and not on the live GitHub
+Pages site** at the time of writing. Releasing it needs separate approval.
+
+**Modules.**
+
+- `js/practiceBank.js` — `QIPracticeBank`, a read-only adapter over
+  `QILessons`. Every entry is a reference
+  `{ chapterId, exerciseId, key: "<chapterId>:<exerciseId>", exercise }`
+  whose `exercise` is the original lesson object — nothing is copied or
+  rewritten, and the bank is rebuilt from live data on every call.
+  Exports `getChapterQuestions`, `getAllQuestions`, `getQuestion`,
+  `getCountsByChapter`, `getCorrectAnswer`, `getAnswerDisplay`,
+  `isExcluded`, `EXCLUDED_KEYS`.
+- `js/practiceSession.js` — `QIPracticeSession`, one session in memory.
+  `startChapter(id)`, `startMixed(5 | 10 | 20)`, `getCurrent()`,
+  `submit(answer)` (first answer final; incomplete answers rejected),
+  `next()`, `getResults()`, `getState()`, `hasSession()`, `end()`,
+  `MIXED_COUNTS`. Getters return copies. Accuracy is a percentage of
+  *attempted* questions, so ending early is fair.
+- `js/practiceView.js` — `QIPracticeView.render(container, lang, screen)`
+  for the setup, session and results screens (plus `getSelection`,
+  `getLastResults`). Its own memory state: the setup choice, unsubmitted
+  selections, the last results, whether the review is open, and a
+  one-time notice.
+- `css/practice.css` — loaded after `responsive.css`.
+
+**Routing.** `router.js` maps `#/practice[/<screen>]` to
+`QIPracticeView.render`, with screen `setup` (default), `session` or
+`results`; anything else is replaced with `#/practice`. A finished
+session *replaces* its history entry with `#/practice/results`, so Back
+from results returns to setup. `navigation.js` adds the Practice tab
+(desktop header and mobile tab bar), between Curriculum and Progress.
+
+**Eligibility.** All exercises of all 48 chapters — guided and
+independent, single-choice and multi-part — except one:
+`42:ex42-independent`, whose question refers to the lesson page ("given
+right after … second reading") and cannot stand alone. Bank: **99**
+questions (Chapter 29: 6, Chapter 42: 1, every other chapter: 2).
+Mixed Practice takes one question per chapter, in random chapter order,
+before any chapter gives a second.
+
+**Engine reuse.** Questions are drawn by `QIExerciseEngine.render` with
+`{ recordProgress: false, showRetry: false, revealAnswer: true, label }`
+(see §5); grading is `QIExerciseEngine.grade`, i.e. exactly the lesson
+rules. Three explanations refer to their lesson (`1:ex1-independent`,
+`28:ex28-guided`, `42:ex42-guided`); for those only, `ruleNoteCaption`
+adds "From Chapter {n}: this explanation refers to that chapter's
+lesson." above the unchanged explanation.
+
+**Memory only.** No `localStorage`, `sessionStorage`, cookie or
+IndexedDB writes, and no `QIProgress` calls. State survives route
+changes, Back/Forward and language switches; a reload clears it and the
+session/results routes return to setup with a notice. No backend, no
+accounts.
+
+**Arabic.** Prompts, options and explanations are the lesson strings,
+rendered by the same engine, so Arabic keeps its `qi-arabic` /
+`dir="rtl"` / `lang="ar"` treatment (§7). No Arabic text was added or
+edited for Practice.
+
+**Tests** (see README "Running the tests" for commands):
+`tests/practice-test.js` (bank and session engine, 59 checks),
+`tests/practice-ui-test.js` (navigation and setup, 99),
+`tests/practice-session-test.js` (session, results, review, routing,
+language, keyboard, 8 widths, and storage/progress isolation for all 99
+questions answered right and wrong, 81) and
+`tests/document-language-test.js` (`<html lang>` on lesson and Practice
+screens, 268). The lesson-side regressions run during the Practice work —
+`lesson-feedback-test.js`, `lesson-progress-test.js`,
+`lesson-regression-test.js`, `lesson-layout-qa-test.js`,
+`keyboard-focus-test.js`, `layout-sweep-test.js` — are kept in `tests/`
+with the same conventions.

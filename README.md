@@ -21,6 +21,7 @@ see "What's actually here" below for exactly what that means, and
 | Chapters using the `dualAnalysis` (alternative-reading) schema | **8** (Chapters 7, 8, 10, 23, 25, 28, 35, 42) — see `DATA_SCHEMA.md` for the full considered-and-rejected history of every other chapter's candidate dual readings |
 | Chapters flagged `needs-review` | **1** (Chapter 46 — a source documentation gap for a qualified Arabic grammar teacher to resolve; see `DATA_SCHEMA.md` §3f) |
 | Exercise types implemented | 2 shapes (single-select, multi-field combo) covering the approved structured-only exercise set |
+| Practice mode (`#/practice`) | **Practice V1 — completed locally, not yet deployed** (not committed or on the live site at the time of writing). Chapter Practice and Mixed Practice (5 / 10 / 20) over **99** of the 100 exercises; memory-only, never writes progress or storage. See "Practice mode" below |
 | Backend / account / sync | None — this is a static site with per-device `localStorage` progress only |
 
 Nothing in this repository claims a chapter is "done" unless it has a
@@ -55,7 +56,8 @@ qurra-irab/
 │   ├── layout.css              # Nav shell, containers, grids
 │   ├── components.css          # Buttons, badges, cards, exercise inputs
 │   ├── lesson.css              # Lesson/walkthrough/dual-analysis styles
-│   └── responsive.css          # 390 / 768 / 1440px breakpoints
+│   ├── responsive.css          # 390 / 768 / 1440px breakpoints
+│   └── practice.css            # Practice setup / session / results screens
 ├── js/
 │   ├── translations/
 │   │   ├── en.js               # English UI-chrome strings
@@ -68,12 +70,25 @@ qurra-irab/
 │   ├── progress.js              # localStorage progress persistence
 │   ├── exerciseEngine.js        # Renders + grades all exercise items
 │   ├── lessonEngine.js          # Renders any lesson through the 9-step template
+│   ├── practiceBank.js          # Practice: read-only question bank over the lesson exercises
+│   ├── practiceSession.js       # Practice: one in-memory session (start / submit / next / end)
 │   ├── navigation.js            # Top nav bar (route highlight, language switch)
 │   ├── render.js                # Dashboard / curriculum browser / lesson / progress screens
-│   ├── router.js                # Hash-based routing (#/lesson/21, refresh-safe)
+│   ├── practiceView.js          # Practice: setup, session and results screens
+│   ├── router.js                # Hash-based routing (#/lesson/21, #/practice, refresh-safe)
 │   └── main.js                  # Bootstrap (DOMContentLoaded → start router)
-├── tests/
-│   └── qa-smoke-test.js         # Playwright/Chromium browser smoke test (see ARCHITECTURE.md §9)
+├── tests/                       # Playwright/Chromium browser tests — see "Running the tests"
+│   ├── qa-smoke-test.js         # Smoke test (see ARCHITECTURE.md §9) — `npm test`
+│   ├── practice-test.js         # Practice bank + session engine
+│   ├── practice-ui-test.js      # Practice navigation + setup screen
+│   ├── practice-session-test.js # Practice session, results, review, isolation
+│   ├── document-language-test.js# <html lang> follows EN/MS
+│   ├── lesson-feedback-test.js  # Lesson exercise feedback order + live completion badge
+│   ├── lesson-progress-test.js  # Distinct-exercise completion + live progress chip
+│   ├── lesson-regression-test.js# 48-lesson functional regression + accessibility
+│   ├── lesson-layout-qa-test.js # 48 lessons × 320/1440 × EN/MS layout checks
+│   ├── keyboard-focus-test.js   # Tab-order focus visibility sweep
+│   └── layout-sweep-test.js     # 8 widths × EN/MS overflow / tab-bar sweep
 ├── package.json                 # Dev-only: Playwright dependency + npm test/serve scripts
 ├── ARCHITECTURE.md
 ├── DATA_SCHEMA.md
@@ -82,6 +97,32 @@ qurra-irab/
 ├── CLAUDE.md                    # Auto-loaded by Claude Code on session start
 └── HANDOVER_PROMPT.md           # Prompt for continuing this in Claude Code
 ```
+
+## Practice mode
+
+**Status: Practice V1 is completed locally and passes every test below,
+but is not deployed** — it is not committed, and the live GitHub Pages
+site does not include it yet. Release needs separate approval.
+
+- **Where:** the Practice tab (`#/practice`), between Curriculum and
+  Progress. Screens: setup (`#/practice`), the running session
+  (`#/practice/session`) and results with a review of incorrect answers
+  (`#/practice/results`).
+- **Modes:** *Chapter Practice* — every eligible question of one chapter,
+  each once, in random order. *Mixed Practice* — 5, 10 or 20 questions
+  from all 48 chapters, one per chapter before any chapter gives a second.
+- **Questions:** the lesson exercises themselves, used by reference —
+  prompts, options, answer keys and explanations are never copied or
+  changed. 99 of the 100 exercises are eligible; the one exclusion,
+  Chapter 42's independent exercise, refers to the lesson page and cannot
+  stand alone. Arabic text is shown exactly as in the lessons.
+- **Grading:** the same rules as lessons (`QIExerciseEngine.grade`;
+  multi-part answers all-or-nothing). The first answer is final; the
+  correct answer and the lesson's explanation are shown straight after.
+- **Nothing is saved.** Sessions, selections and results live in
+  JavaScript memory only: no `localStorage`, `sessionStorage`, cookies or
+  lesson-progress writes, and practice answers never count toward lesson
+  completion. A reload ends the session.
 
 ## Design decisions already locked in (do not re-litigate without reason)
 
@@ -149,6 +190,49 @@ npm test
 
 When `CHROMIUM_PATH` is not set, Playwright's normal browser discovery
 is used.
+
+## Running the tests
+
+Every test in `tests/` uses the same conventions as `npm test`: run it
+from the project root while the static server is running, optionally
+pass the base URL as the first argument (default
+`http://localhost:8743`), and optionally set `CHROMIUM_PATH`. Each exits
+with **0** when everything passes, **1** when any check fails and **2**
+when the run itself crashes (e.g. no browser found).
+
+```powershell
+npm run serve                                   # terminal 1
+# terminal 2 — the full suite:
+npm test                                        # smoke test
+node tests/practice-test.js
+node tests/practice-ui-test.js
+node tests/practice-session-test.js
+node tests/document-language-test.js
+node tests/lesson-feedback-test.js
+node tests/lesson-progress-test.js
+node tests/lesson-regression-test.js
+node tests/lesson-layout-qa-test.js             # slowest: 48 lessons × 2 widths × 2 languages
+node tests/keyboard-focus-test.js
+node tests/layout-sweep-test.js
+```
+
+Notes:
+
+- Run the browser tests **one at a time**. Python's `http.server` is
+  single-process; several browsers loading it at once can get
+  `ERR_CONNECTION_REFUSED`, which shows up as failures that have nothing
+  to do with the app.
+- If `localhost` resolves to IPv6 on your machine, pass
+  `http://127.0.0.1:8743` (the address `npm run serve` binds).
+- `lesson-layout-qa-test.js` and `layout-sweep-test.js` take an optional
+  `--shots=<folder>` to also save screenshots (the checks don't depend
+  on them); the layout QA also takes `--shot-widths=320,1440`.
+- `lesson-progress-test.js` serves a small synthetic fixture (Chapter 29
+  exercises 4–6 marked independent) through a browser network route, so
+  no file changes. `OLD_LESSON_ENGINE=<path>` swaps in an older
+  `lessonEngine.js` to confirm the checks fail against it.
+- Every test runs in fresh browser contexts; none touches your own
+  browser's saved progress.
 
 ## Continuing this work
 

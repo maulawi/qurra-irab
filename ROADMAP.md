@@ -410,6 +410,26 @@ This was content-authoring work, not engineering work — the lesson and
 exercise engines supported every chapter built this way without any
 code changes across all ten tiers.
 
+## Practice V1 (completed locally — not deployed)
+
+A Practice tab (`#/practice`) that reuses the lesson exercises for
+revision, without touching lesson progress. **Built and tested locally
+(Phases 2–4 and a pre-release pass, 2026-12); not committed, and not on
+the live GitHub Pages site.** Releasing it needs separate approval.
+
+- Done: read-only question bank (99 of the 100 exercises; only
+  `42:ex42-independent` is excluded, because it refers to the lesson
+  page); in-memory session engine; setup, session and results screens
+  with a review of incorrect answers; Chapter Practice and Mixed
+  Practice (5 / 10 / 20); EN/MS strings; responsive at 320–1440px;
+  keyboard support; tests (`tests/practice-*.js`,
+  `tests/document-language-test.js`). Details: `ARCHITECTURE.md` §11.
+- By design, not in V1: saved practice history or statistics, spaced
+  repetition, any backend or account. Practice state lasts until reload.
+- Still open before or after release: whether the internal `docs/`
+  folder ships with the site (it is excluded from this release unless
+  approved), and the Resume-banner wording noted in the release audit.
+
 ## Stage 3 — Exercise-type expansion (not started)
 
 - Free-text Arabic answer evaluation (explicitly deferred past v1; the
@@ -433,7 +453,12 @@ content changes) passed **31/31** with `CHROMIUM_PATH` pointing at an
 existing Chromium; the same run without `CHROMIUM_PATH` failed at
 browser launch because Playwright 1.64.0 expects Chromium revision 1248
 and only 1243 was installed (setup issue — `npx playwright install
-chromium` fixes it; see `README.md`). Still needed:
+chromium` fixes it; see `README.md`). Since then (2026-12, during the
+Practice V1 work) the browser regressions have been kept in `tests/`
+and run locally in Chromium: 48-lesson functional and layout checks,
+keyboard focus visibility and tab order, touch-target sizes, an
+8-width × EN/MS layout sweep, and `<html lang>` following the interface
+language — see README "Running the tests". Still needed:
 
 - Manual review on an actual phone device, not just a resized headless
   viewport.

@@ -13,6 +13,14 @@ reference book. **The full 48-chapter curriculum is complete** (Tier
 No build step, no bundler, no backend: plain `<script>` tags, static
 files, `localStorage` for progress.
 
+**Practice V1** (`#/practice`; `js/practiceBank.js`,
+`js/practiceSession.js`, `js/practiceView.js`, `css/practice.css`) is
+completed locally but **not deployed**. It reuses the lesson exercises
+by reference (99 eligible; only `42:ex42-independent` excluded), grades
+with `QIExerciseEngine.grade`, and is memory-only: it must never write
+storage or lesson progress (`recordProgress: false`). See
+`ARCHITECTURE.md` §11.
+
 ## Read before touching anything
 
 In this order:
@@ -48,6 +56,9 @@ the source. This has held across all 48 chapters — keep it that way.
 - Run `tests/qa-smoke-test.js` (Playwright/Chromium) against a local
   static server after any meaningful change, and report actual
   pass/fail results — don't claim a check passed without running it.
+  For Practice, lesson-engine, layout or language changes, also run the
+  other suites in `tests/` (one at a time; commands in README "Running
+  the tests").
 - Report which files changed after any change.
 - Never commit, push, merge, or deploy without separate, explicit
   approval for that specific action.

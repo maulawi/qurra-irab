@@ -6,19 +6,19 @@
 
      1. A compact header (brand + language switch, ~56px) that is always
         visible, plus an inline link row for Dashboard/Curriculum/
-        Progress — shown only at tablet width and up (css/responsive.css
+        Practice/Progress — shown only at tablet width and up (css/responsive.css
         hides it below 768px).
      2. A fixed bottom tab bar (icon + label per destination) that is
         the primary navigation pattern on phones, so the top header
         never has to wrap onto a second line on a small screen. Hidden
         at tablet width and up.
 
-   Both pieces link to the same three routes; which one a visitor
+   Both pieces link to the same four routes; which one a visitor
    actually uses is a pure CSS media-query decision, not a JS one, so
    there is nothing to detect or recompute on resize.
 
    Class-naming note for anyone extending this: the desktop inline links
-   keep the class "qi-nav-link" (exactly 3 of them, used by
+   keep the class "qi-nav-link" (exactly 4 of them, used by
    tests/qa-smoke-test.js to read the current nav labels) — the bottom
    tab bar's links use a separate class "qi-tabbar-link" so the two sets
    don't collide when queried by class name regardless of which one CSS
@@ -47,6 +47,7 @@
   var ROUTES = [
     { route: "dashboard", href: "#/dashboard", key: "nav.dashboard", icon: "home" },
     { route: "curriculum", href: "#/curriculum", key: "nav.curriculum", icon: "book" },
+    { route: "practice", href: "#/practice", key: "nav.practice", icon: "practice" },
     { route: "progress", href: "#/progress", key: "nav.progress", icon: "chart" }
   ];
 
@@ -55,7 +56,8 @@
   var ICONS = {
     home: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg>',
     book: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C4 4.67 4.67 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Z"/><path d="M20 5.5c0-.83-.67-1.5-1.5-1.5H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5v-13Z"/></svg>',
-    chart: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V10"/><path d="M12 19V5"/><path d="M19 19v-7"/></svg>'
+    chart: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V10"/><path d="M12 19V5"/><path d="M19 19v-7"/></svg>',
+    practice: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="M13.5 8.5l2 2"/></svg>'
   };
 
   function renderHeader(activeRoute, lang) {
@@ -108,7 +110,8 @@
     return bar;
   }
 
-  // activeRoute: "dashboard" | "curriculum" | "progress" | "lesson"
+  // activeRoute: "dashboard" | "curriculum" | "practice" | "progress"
+  // (the router passes "curriculum" for lesson pages)
   function render(container, activeRoute, lang) {
     container.innerHTML = "";
     container.appendChild(renderHeader(activeRoute, lang));

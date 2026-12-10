@@ -99,6 +99,28 @@
     return "options";
   }
 
+  // -- Grading rules (the single source of truth) -------------------------
+  // Used by the rendered shapes below AND exposed as QIExerciseEngine.grade,
+  // so Practice grades with exactly the same rules as lessons:
+  //   options: the answer must be one of exercise.acceptedValues
+  //   fields:  the answer must match one full exercise.acceptedCombos entry
+  //            (all-or-nothing)
+  function gradeOptions(exercise, answer) {
+    return exercise.acceptedValues.indexOf(answer) !== -1;
+  }
+
+  function gradeFields(exercise, ans) {
+    return exercise.acceptedCombos.some(function (combo) {
+      return Object.keys(combo).every(function (k) { return combo[k] === ans[k]; });
+    });
+  }
+
+  function grade(exercise, answer) {
+    return shapeOf(exercise) === "fields"
+      ? gradeFields(exercise, answer || {})
+      : gradeOptions(exercise, answer);
+  }
+
   function clearOptionState(wrap) {
     wrap.classList.remove("qi-exercise-option--selected", "qi-exercise-option--correct", "qi-exercise-option--incorrect");
     var mark = wrap.querySelector(".qi-exercise-option-mark");
@@ -144,7 +166,7 @@
       getAnswer: function () { return selected; },
       isAnswered: function () { return selected !== null; },
       grade: function (answer) {
-        return exercise.acceptedValues.indexOf(answer) !== -1;
+        return gradeOptions(exercise, answer);
       },
       showResult: function (answer, correct) {
         Object.keys(optionWraps).forEach(function (value) {
@@ -174,7 +196,7 @@
   }
 
   // -- "fields" shape: multiple field groups, graded as a combo ---------
-  function renderFieldsShape(exercise, lang) {
+  function renderFieldsShape(exercise, lang, revealAnswer) {
     var container = el("div", { className: "qi-exercise-fields" });
     var answer = {};
     var allOptionWraps = []; // flat list of {fieldKey, value, wrap}
@@ -214,15 +236,25 @@
         return exercise.fields.every(function (f) { return answer[f.key] !== undefined; });
       },
       grade: function (ans) {
-        return exercise.acceptedCombos.some(function (combo) {
-          return Object.keys(combo).every(function (k) { return combo[k] === ans[k]; });
-        });
+        return gradeFields(exercise, ans);
       },
       showResult: function (ans, correct) {
+        // revealAnswer (Practice): with exactly one accepted combination,
+        // each field is marked against that key on its own and the right
+        // option is shown, so a correctly chosen part is never marked
+        // wrong. Grading itself stays all-or-nothing. Without the option,
+        // or with several accepted combinations (no single key per field),
+        // the original behaviour below applies.
+        var key = (revealAnswer && exercise.acceptedCombos.length === 1) ? exercise.acceptedCombos[0] : null;
         allOptionWraps.forEach(function (entry) {
           var input = entry.wrap.querySelector("input");
           input.disabled = true;
-          if (ans[entry.fieldKey] === entry.value) {
+          var chosen = ans[entry.fieldKey] === entry.value;
+          if (key) {
+            var isKey = key[entry.fieldKey] === entry.value;
+            if (chosen) markOption(entry.wrap, isKey ? "correct" : "incorrect");
+            else if (isKey) markOption(entry.wrap, "correct");
+          } else if (chosen) {
             markOption(entry.wrap, correct ? "correct" : "incorrect");
           }
         });
@@ -239,9 +271,9 @@
     };
   }
 
-  function renderShape(exercise, lang) {
+  function renderShape(exercise, lang, revealAnswer) {
     return shapeOf(exercise) === "fields"
-      ? renderFieldsShape(exercise, lang)
+      ? renderFieldsShape(exercise, lang, revealAnswer)
       : renderOptionsShape(exercise, lang);
   }
 
@@ -249,13 +281,33 @@
   // onGraded(result) fires every time the learner submits, with
   // { exerciseId, correct, selected }. Grading is also recorded to
   // QIProgress automatically so callers don't have to.
-  function render(exercise, lessonId, lang, onGraded) {
+  //
+  // opts (optional; omitted by lessons, whose behaviour is unchanged):
+  //   recordProgress: false  -> never call QIProgress.recordExercise (Practice)
+  //   showRetry: false       -> no "Try again" control; the answer stays locked
+  //   label: string          -> replaces the Guided/Independent label
+  //                             (e.g. "Question 3 of 10")
+  //   revealAnswer: true     -> multi-part answers are marked field by field
+  //                             against the single accepted combination, and
+  //                             each field's right option is shown (see
+  //                             renderFieldsShape). Single-choice already
+  //                             shows the right option on a wrong answer.
+  //   ruleNoteCaption: string -> a caption shown above the explanation
+  //                             (e.g. "From Chapter 28: ..."); the
+  //                             explanation text itself is never changed
+  function render(exercise, lessonId, lang, onGraded, opts) {
+    opts = opts || {};
+    var recordProgress = opts.recordProgress !== false;
+    var showRetry = opts.showRetry !== false;
+
     var wrapper = el("div", {
       className: "qi-exercise qi-exercise--" + exercise.step,
       attrs: { "data-exercise-id": exercise.id }
     });
 
-    var stepLabel = exercise.step === "guided" ? t("exercise.guidedLabel", lang) : t("exercise.independentLabel", lang);
+    var stepLabel = opts.label != null
+      ? String(opts.label)
+      : (exercise.step === "guided" ? t("exercise.guidedLabel", lang) : t("exercise.independentLabel", lang));
     wrapper.appendChild(el("div", { className: "qi-exercise-step-label", text: stepLabel }));
 
     if (exercise.promptAr) {
@@ -266,7 +318,7 @@
     }
     wrapper.appendChild(el("p", { className: "qi-exercise-question", text: bilingual(exercise.question, lang) }));
 
-    var shape = renderShape(exercise, lang);
+    var shape = renderShape(exercise, lang, opts.revealAnswer === true);
     wrapper.appendChild(shape.element);
 
     var feedback = el("div", { className: "qi-exercise-feedback", attrs: { "aria-live": "polite" } });
@@ -289,15 +341,18 @@
       feedback.appendChild(headline);
       if (exercise.ruleNote) {
         var why = el("div", { className: "qi-exercise-rulenote" });
+        if (opts.ruleNoteCaption) {
+          why.appendChild(el("p", { className: "qi-exercise-rulenote-caption", text: String(opts.ruleNoteCaption) }));
+        }
         why.appendChild(el("p", { className: "qi-exercise-rulenote-label", text: t("exercise.whyLabel", lang) + ":" }));
         why.appendChild(el("p", { text: bilingual(exercise.ruleNote, lang) }));
         feedback.appendChild(why);
       }
 
       submitBtn.classList.add("qi-hidden");
-      retryBtn.classList.remove("qi-hidden");
+      if (showRetry) retryBtn.classList.remove("qi-hidden");
 
-      if (global.QIProgress) {
+      if (recordProgress && global.QIProgress) {
         global.QIProgress.recordExercise(lessonId, exercise.id, answer, correct);
       }
       if (typeof onGraded === "function") {
@@ -315,7 +370,7 @@
 
     var actions = el("div", { className: "qi-exercise-actions" });
     actions.appendChild(submitBtn);
-    actions.appendChild(retryBtn);
+    if (showRetry) actions.appendChild(retryBtn);
     // Feedback sits directly under the answers and above the actions, so
     // the result is read before "Try again" (it is empty, and hidden, until
     // the learner submits).
@@ -326,7 +381,9 @@
   }
 
   global.QIExerciseEngine = {
-    render: render
+    render: render,
+    grade: grade,     // grade(exercise, answer) -> boolean; same rules as render()
+    shapeOf: shapeOf  // "options" | "fields"
   };
 
 })(window);
