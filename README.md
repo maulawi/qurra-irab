@@ -21,7 +21,7 @@ see "What's actually here" below for exactly what that means, and
 | Chapters using the `dualAnalysis` (alternative-reading) schema | **8** (Chapters 7, 8, 10, 23, 25, 28, 35, 42) — see `DATA_SCHEMA.md` for the full considered-and-rejected history of every other chapter's candidate dual readings |
 | Chapters flagged `needs-review` | **1** (Chapter 46 — a source documentation gap for a qualified Arabic grammar teacher to resolve; see `DATA_SCHEMA.md` §3f) |
 | Exercise types implemented | 2 shapes (single-select, multi-field combo) covering the approved structured-only exercise set |
-| Practice mode (`#/practice`) | **Practice V1 — completed locally, not yet deployed** (not committed or on the live site at the time of writing). Chapter Practice and Mixed Practice (5 / 10 / 20) over **99** of the 100 exercises; memory-only, never writes progress or storage. See "Practice mode" below |
+| Practice mode (`#/practice`) | **Practice V1 — released and live** (commit `0744fed`). Chapter Practice and Mixed Practice (5 / 10 / 20) over **99** of the 100 exercises; memory-only, never writes progress or storage. See "Practice mode" below |
 | Backend / account / sync | None — this is a static site with per-device `localStorage` progress only |
 
 Nothing in this repository claims a chapter is "done" unless it has a
@@ -100,9 +100,8 @@ qurra-irab/
 
 ## Practice mode
 
-**Status: Practice V1 is completed locally and passes every test below,
-but is not deployed** — it is not committed, and the live GitHub Pages
-site does not include it yet. Release needs separate approval.
+**Status: Practice V1 is released** — committed (`0744fed`, 2026-12-10)
+and live on the GitHub Pages site, and it passes every test below.
 
 - **Where:** the Practice tab (`#/practice`), between Curriculum and
   Progress. Screens: setup (`#/practice`), the running session

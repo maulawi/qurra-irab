@@ -1,9 +1,38 @@
 # Changelog
 
-## Unreleased — Practice V1 (completed locally, not deployed)
+## Unreleased — citation page corrections
 
-Built and tested locally; **not committed and not on the live site**.
-Release needs separate approval.
+### Fixed
+
+- Worked-example citations in Chapters 23, 25 and 28 pointed one page
+  early. Corrected to the page that holds the example, verified against
+  the source PDF: Ch 23 PDF 120 (printed 119), Ch 25 PDF 130 (printed
+  129), Ch 28 PDF 143 (printed 142). No lesson text changed.
+
+## 388a096 (2026-12-10) — Arabic examples in explanations
+
+### Changed
+
+- Transliterated Arabic examples inside EN/MS explanations replaced with
+  verified Arabic script: 31 occurrences, 12 distinct examples, in
+  Chapters 12, 14, 21, 23, 25 and 28. Grammar terminology kept in
+  transliteration.
+- Arabic inside lesson and exercise explanation text (concept, rule,
+  gloss, word notes, dual-analysis text, completion, exercise question,
+  field labels and explanation) is wrapped in
+  `<span class="qi-arabic-inline" lang="ar" dir="rtl">`: RTL, isolated,
+  in the Arabic typeface, while the sentence stays LTR
+  (`js/arabicInline.js`, `.qi-arabic-inline` in `css/base.css`).
+
+### Tests
+
+- Added `tests/arabic-inline-test.js` (48 lessons × EN/MS × 320/1440px).
+  `tests/document-language-test.js` check 6 now compares Arabic blocks
+  only; inline spans legitimately differ between EN and MS.
+
+## 0744fed (2026-12-10) — Practice V1
+
+Released and live on the GitHub Pages site.
 
 ### Added
 

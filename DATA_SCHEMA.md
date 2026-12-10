@@ -459,7 +459,7 @@ onto `<html lang>`; that is not stored anywhere else.
 Practice (§6) adds **no** storage key and never writes to either key
 above.
 
-## 6. Practice V1 — in-memory shapes only (completed locally, not deployed)
+## 6. Practice V1 — in-memory shapes only (released)
 
 Practice has **no persisted schema and no data file of its own**: there
 is nothing to migrate and nothing in `localStorage`. Its questions are

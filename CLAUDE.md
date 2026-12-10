@@ -15,7 +15,7 @@ files, `localStorage` for progress.
 
 **Practice V1** (`#/practice`; `js/practiceBank.js`,
 `js/practiceSession.js`, `js/practiceView.js`, `css/practice.css`) is
-completed locally but **not deployed**. It reuses the lesson exercises
+released and live (commit `0744fed`). It reuses the lesson exercises
 by reference (99 eligible; only `42:ex42-independent` excluded), grades
 with `QIExerciseEngine.grade`, and is memory-only: it must never write
 storage or lesson progress (`recordProgress: false`). See

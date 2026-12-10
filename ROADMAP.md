@@ -410,12 +410,12 @@ This was content-authoring work, not engineering work — the lesson and
 exercise engines supported every chapter built this way without any
 code changes across all ten tiers.
 
-## Practice V1 (completed locally — not deployed)
+## Practice V1 (released)
 
 A Practice tab (`#/practice`) that reuses the lesson exercises for
-revision, without touching lesson progress. **Built and tested locally
-(Phases 2–4 and a pre-release pass, 2026-12); not committed, and not on
-the live GitHub Pages site.** Releasing it needs separate approval.
+revision, without touching lesson progress. **Built and tested in
+Phases 2–4 and a pre-release pass, then committed (`0744fed`,
+2026-12-10) and deployed to the live GitHub Pages site.**
 
 - Done: read-only question bank (99 of the 100 exercises; only
   `42:ex42-independent` is excluded, because it refers to the lesson
@@ -426,9 +426,21 @@ the live GitHub Pages site.** Releasing it needs separate approval.
   `tests/document-language-test.js`). Details: `ARCHITECTURE.md` §11.
 - By design, not in V1: saved practice history or statistics, spaced
   repetition, any backend or account. Practice state lasts until reload.
-- Still open before or after release: whether the internal `docs/`
-  folder ships with the site (it is excluded from this release unless
-  approved), and the Resume-banner wording noted in the release audit.
+- Still open: the internal `docs/` folder stays untracked and is not
+  part of the site unless separately approved; the Resume-banner
+  wording noted in the release audit.
+
+## Lesson Improvement 01 — Arabic examples in explanations (released)
+
+Released in `388a096` (2026-12-10) and live. Transliterated Arabic
+examples inside EN/MS explanations were replaced with Arabic verified
+against the source (31 occurrences, 12 distinct examples, Chapters 12,
+14, 21, 23, 25, 28), and every Arabic run inside lesson and exercise
+explanation text is now marked up as inline RTL Arabic
+(`js/arabicInline.js`; `ARCHITECTURE.md` §7). Grammar terminology
+written in transliteration (fa'il, raf', taqdiruhu, ...) was kept as
+EN/MS technical vocabulary. Not routed through the helper: answer-option
+labels and the Practice review list.
 
 ## Stage 3 — Exercise-type expansion (not started)
 

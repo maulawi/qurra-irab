@@ -260,7 +260,7 @@ const QILessons = {
     },
     workedExample: {
       contentLabel: "source-example",
-      citation: { chapter: 23, pdfPages: [119, 119], printedPage: 118 },
+      citation: { chapter: 23, pdfPages: [120, 120], printedPage: 119 },
       arabic: "الهِرُّ تَحْتَ الطَّاوِلَةِ",
       gloss: { en: "The cat is under the table.", ms: "Kucing itu di bawah meja." },
       words: [
@@ -1328,7 +1328,7 @@ const QILessons = {
     },
     workedExample: {
       contentLabel: "source-example",
-      citation: { chapter: 25, pdfPages: [129, 129], printedPage: 128 },
+      citation: { chapter: 25, pdfPages: [130, 130], printedPage: 129 },
       arabic: "سَمِيرٌ أَوْشَكَ أَنْ يَنْجَحَ",
       gloss: { en: "Samir is about to succeed.", ms: "Samir hampir berjaya." },
       words: [
@@ -1554,7 +1554,7 @@ const QILessons = {
     },
     workedExample: {
       contentLabel: "source-example",
-      citation: { chapter: 28, pdfPages: [142, 142], printedPage: 141 },
+      citation: { chapter: 28, pdfPages: [143, 143], printedPage: 142 },
       arabic: "لَا رَجُلَ كَرِيمَ عِنْدَنَا",
       gloss: { en: "There is no generous man among us.", ms: "Tiada lelaki pemurah di kalangan kami." },
       words: [

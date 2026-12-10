@@ -59,8 +59,8 @@ Every module attaches one global object to `window` (e.g. `QIData`,
 order in `index.html` is load-order and matters** — see the comment
 block at the top of `index.html` for the dependency reasoning.
 
-**Practice V1 modules** (not in the diagram above; completed locally,
-not yet deployed — see §11): `practiceBank.js` (`QIPracticeBank`) and
+**Practice V1 modules** (not in the diagram above; released and live —
+see §11): `practiceBank.js` (`QIPracticeBank`) and
 `practiceSession.js` (`QIPracticeSession`) load after `lessonEngine.js`;
 `practiceView.js` (`QIPracticeView`) loads after `render.js` and before
 `router.js`. They read from `QILessons` / `QICurriculum` and draw
@@ -1131,11 +1131,13 @@ distinguish available / locked / not-yet-built chapters at a glance;
 the underlying logic deciding which state a chapter is in was not
 touched.
 
-## 11. Practice V1 (completed locally, not yet deployed)
+## 11. Practice V1 (released)
 
-**Release status:** built and tested locally in Phases 2–4 plus a
-pre-release pass (2026-12); **not committed and not on the live GitHub
-Pages site** at the time of writing. Releasing it needs separate approval.
+**Release status:** built and tested in Phases 2–4 plus a pre-release
+pass, then committed (`0744fed`, 2026-12-10) and deployed to the live
+GitHub Pages site. The later inline-Arabic release (`388a096`,
+2026-12-10; see §7) also applies to Practice question and explanation
+text, because both go through `exerciseEngine.js`.
 
 **Modules.**
 
