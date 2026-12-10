@@ -1,6 +1,31 @@
 # Changelog
 
-## Unreleased — citation page corrections
+## 2026-12-10 — four-step framework for analysing a word (Chapter 1)
+
+### Added
+
+- Chapter 1 has a new "How to analyse a word" section between the rule
+  and the worked example: role (الوظيفة النحوية), case (الحالة الإعرابية),
+  sign (علامة الإعراب) and, as an optional deeper step, reason (التعليل).
+  A worked example takes الْمُعَلِّمَةُ in كَتَبَتِ الْمُعَلِّمَةُ
+  الدَّرْسَ through all four steps and shows role → case, form → sign and
+  impediment → estimation as three separate links. QURRA's own teaching
+  content, not transcribed from the book; shown without a content-label
+  badge.
+- Step 4 (التعليل) covers three kinds of reason, in order: سبب اختيار
+  العلامة (word categories; Ch 7, 8, 9), سبب تقدير العلامة (الفتى,
+  ta'adhdhur, Ch 5; القاضي, thiql, Ch 6) and تعليلات نحوية أخرى (the five
+  nouns when the established grammatical conditions are fulfilled,
+  including iḍāfah, and mamnu' min al-sarf with fatha
+  in jarr when it has neither al- nor idafa, Ch 11; mabni pronouns,
+  Ch 15). The singular-noun and broken-plural rows state their
+  exceptions; some broken plurals, particularly صيغة منتهى الجموع, are
+  mamnu' min al-sarf. Academic content approved by the project owner.
+- Optional `lesson.framework` field (Chapter 1 only; other lessons render
+  as before), 6 EN/MS interface strings (`lesson.framework*`) and
+  `tests/irab-framework-test.js`.
+
+## 6bdc963 (2026-12-10) — citation page corrections
 
 ### Fixed
 
@@ -8,6 +33,12 @@
   early. Corrected to the page that holds the example, verified against
   the source PDF: Ch 23 PDF 120 (printed 119), Ch 25 PDF 130 (printed
   129), Ch 28 PDF 143 (printed 142). No lesson text changed.
+
+### Docs
+
+- README, CLAUDE, ARCHITECTURE, DATA_SCHEMA, ROADMAP and this file record
+  Practice V1 (`0744fed`) and the inline-Arabic release (`388a096`) as
+  committed and live.
 
 ## 388a096 (2026-12-10) — Arabic examples in explanations
 
@@ -74,7 +105,11 @@ Released and live on the GitHub Pages site.
   (`js/lessonData.js` untouched); lesson grading and progress behaviour;
   storage keys. Practice writes no storage and no progress.
 
-## Unreleased — UI redesign (scholarly visual direction)
+## 55991ba (2026-10-13) — UI redesign (scholarly visual direction)
+
+Included in the repository's first commit. This forest-green direction
+was later replaced by the charcoal, gold and ivory redesign (`ca4d820`,
+2026-12-09).
 
 This is a **visual redesign of the existing prototype**, done in response to
 the UI-quality feedback of 2026-10-11 (mobile preview looked too basic,

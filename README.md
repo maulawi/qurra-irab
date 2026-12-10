@@ -213,6 +213,8 @@ node tests/lesson-regression-test.js
 node tests/lesson-layout-qa-test.js             # slowest: 48 lessons × 2 widths × 2 languages
 node tests/keyboard-focus-test.js
 node tests/layout-sweep-test.js
+node tests/arabic-inline-test.js
+node tests/irab-framework-test.js
 ```
 
 Notes:

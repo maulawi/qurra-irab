@@ -98,6 +98,21 @@ drives each one:
 
 1. **Concept intro** — `lesson.concept`
 2. **Rule explanation** — `lesson.rule` (always `source-derived`, cited)
+
+   *Optional, Chapter 1 only:* **four-step framework** —
+   `lesson.framework`, rendered between the rule and the worked example
+   when present. It teaches how to analyse a word: role (الوظيفة النحوية),
+   case (الحالة الإعرابية), sign (علامة الإعراب) and, as an optional deeper
+   step, reason (التعليل). Step 4 covers three kinds of reason, in this
+   order: why this sign (سبب اختيار العلامة: form or category), why the
+   sign is estimated (سبب تقدير العلامة: the impediment), and other rules,
+   exceptions or conditions (تعليلات نحوية أخرى). It then
+   walks الْمُعَلِّمَةُ in كَتَبَتِ الْمُعَلِّمَةُ الدَّرْسَ through all four,
+   with role → case, form → sign and impediment → estimation shown as
+   three separate links. QURRA's own teaching content, not transcribed
+   from the book, and shown without a content-label badge.
+   Lessons without the field render exactly as before.
+   Tested by `tests/irab-framework-test.js`.
 3. **Simple worked example** — `lesson.workedExample` (always
    `source-example`, cited)
 4. **Step-by-step walkthrough** — progressive reveal of

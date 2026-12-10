@@ -359,6 +359,428 @@
   color: var(--qi-color-secondary);
 }
 
+/* -- four-step framework (Chapter 1: role, case, sign, reason) --
+   Step cards are charcoal panels with a gold top rule; Arabic terms sit on
+   ivory tiles in the Arabic typeface, each its own RTL island inside the
+   LTR card. The cards stack in one numbered column at every width (the
+   lesson column is at most 50rem), so they read as a sequence. The fourth
+   (optional, deeper) step is set apart by a dashed frame. */
+.qi-step-framework > .qi-framework-intro {
+  max-width: 38em;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--qi-color-text);
+}
+.qi-framework-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qi-space-3);
+  margin: var(--qi-space-4) 0 0 0;
+  padding: 0;
+  list-style: none;
+}
+.qi-framework-step {
+  min-width: 0;
+  padding: var(--qi-space-4);
+  background: var(--qi-panel-bg);
+  border: 1px solid var(--qi-color-border);
+  border-top: 2px solid var(--qi-color-gold);
+  border-radius: var(--qi-radius-md);
+  box-shadow: var(--qi-shadow-card);
+}
+.qi-framework-step--optional {
+  background: rgba(201, 154, 69, 0.06);
+  border-style: dashed;
+  border-top-style: solid;
+}
+.qi-framework-step p {
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+.qi-framework-step-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qi-space-2);
+  margin: 0 0 var(--qi-space-2) 0;
+  font-size: var(--qi-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--qi-color-gold-light);
+}
+.qi-framework-optional {
+  padding: 0 var(--qi-space-2);
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--qi-color-text-muted);
+  border: 1px dashed var(--qi-color-border-strong);
+  border-radius: 999px;
+}
+.qi-framework-step-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--qi-space-1) var(--qi-space-3);
+  margin: 0 0 var(--qi-space-2) 0;
+  font-size: 1.25rem;
+}
+.qi-framework-term-ar {
+  font-family: var(--qi-font-arabic);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--qi-color-arabic-accent);
+}
+.qi-framework-question {
+  margin: 0 0 var(--qi-space-2) 0;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--qi-color-secondary);
+}
+.qi-framework-explanation {
+  margin: 0 0 var(--qi-space-3) 0;
+  line-height: 1.7;
+  color: var(--qi-color-text);
+}
+/* Arabic example terms: ivory chips, read right to left */
+.qi-framework-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qi-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qi-framework-terms li,
+.qi-framework-category-ar,
+.qi-framework-chain-ar,
+.qi-framework-answer-ar {
+  font-family: var(--qi-font-arabic);
+  color: var(--qi-ink-text);
+  background: var(--qi-ivory-100);
+  border: 1px solid rgba(229, 196, 122, 0.6);
+}
+.qi-framework-terms li {
+  padding: 0 var(--qi-space-3);
+  font-size: 1.25rem;
+  line-height: 1.9;
+  border-radius: 999px;
+}
+.qi-framework-categories {
+  display: grid;
+  gap: var(--qi-space-2);
+  margin: 0 0 var(--qi-space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+.qi-framework-categories li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qi-space-1) var(--qi-space-3);
+}
+.qi-framework-category-ar {
+  flex: none;
+  min-width: 9rem;
+  padding: 0 var(--qi-space-3);
+  font-size: 1.25rem;
+  line-height: 1.9;
+  text-align: center;
+  border-radius: var(--qi-radius-sm);
+}
+.qi-framework-category-text {
+  flex: 1 1 14rem;
+  min-width: 0;
+  font-size: var(--qi-font-size-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+/* Step 4: three kinds of reason, each a separate block with a gold rule */
+.qi-framework-kinds {
+  display: grid;
+  gap: var(--qi-space-3);
+  margin: 0 0 var(--qi-space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+.qi-framework-kind {
+  min-width: 0;
+  padding: var(--qi-space-3) var(--qi-space-4);
+  background: rgba(17, 17, 15, 0.55);
+  border: 1px solid var(--qi-color-border);
+  border-left: 3px solid var(--qi-color-gold);
+  border-radius: var(--qi-radius-md);
+}
+.qi-framework-kind-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--qi-space-3);
+  margin: 0 0 var(--qi-space-2) 0;
+  font-family: var(--qi-font-display);
+  font-size: 1.0625rem;
+  color: var(--qi-color-text);
+}
+.qi-framework-kind-ar {
+  font-family: var(--qi-font-arabic);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--qi-color-arabic-accent);
+}
+.qi-framework-kind-explanation {
+  margin: 0 0 var(--qi-space-2) 0;
+  font-size: var(--qi-font-size-sm);
+  line-height: 1.6;
+  color: var(--qi-color-text);
+}
+.qi-framework-kind > :last-child {
+  margin-bottom: 0;
+}
+.qi-framework-items {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: var(--qi-font-size-sm);
+  line-height: 1.6;
+  color: var(--qi-color-text);
+}
+.qi-framework-items li {
+  margin-bottom: var(--qi-space-1);
+  overflow-wrap: anywhere;
+}
+.qi-framework-items li::marker {
+  color: var(--qi-color-gold);
+}
+/* an Arabic i'rab line on an ivory strip, then its EN/MS explanation */
+.qi-framework-estimates {
+  display: grid;
+  gap: var(--qi-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qi-framework-estimate-ar {
+  margin: 0 0 var(--qi-space-1) 0;
+  padding: 0 var(--qi-space-3);
+  font-family: var(--qi-font-arabic);
+  font-size: 1.25rem;
+  line-height: 1.9;
+  text-align: start; /* start of an RTL block = right edge */
+  color: var(--qi-ink-text);
+  background: var(--qi-ivory-100);
+  border: 1px solid rgba(229, 196, 122, 0.6);
+  border-radius: var(--qi-radius-sm);
+}
+.qi-framework-estimate-text {
+  margin: 0;
+  font-size: var(--qi-font-size-sm);
+  line-height: 1.6;
+  color: var(--qi-color-text);
+}
+.qi-framework-note {
+  margin: 0;
+  font-size: var(--qi-font-size-sm);
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--qi-color-text-muted);
+}
+
+/* worked example: one word through all four steps */
+.qi-framework-example {
+  margin-top: var(--qi-space-6);
+  padding: var(--qi-space-5);
+  background: rgba(201, 154, 69, 0.06);
+  border: 1px solid var(--qi-color-border-strong);
+  border-radius: var(--qi-radius-lg);
+}
+.qi-framework-example p {
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+.qi-framework-example-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qi-space-2) var(--qi-space-3);
+  margin-bottom: var(--qi-space-4);
+}
+.qi-framework-example-title {
+  margin: 0;
+  font-size: clamp(1.125rem, 3.6vw, 1.375rem);
+}
+.qi-framework-sentence {
+  margin: 0 0 var(--qi-space-2) 0;
+  padding: var(--qi-space-4);
+  font-family: var(--qi-font-arabic);
+  font-size: clamp(1.5rem, 5.5vw, 2rem);
+  line-height: 2;
+  text-align: center;
+  color: var(--qi-ink-text);
+  background: var(--qi-ivory-100);
+  border: 1px solid rgba(229, 196, 122, 0.6);
+  border-radius: var(--qi-radius-md);
+  box-shadow: var(--qi-shadow-ivory);
+}
+.qi-framework-target {
+  padding: 0 0.15em;
+  color: inherit;
+  background: rgba(201, 154, 69, 0.3);
+  border-bottom: 2px solid var(--qi-gold-700);
+  border-radius: 4px;
+}
+.qi-framework-gloss {
+  margin: 0 0 var(--qi-space-4) 0;
+  font-style: italic;
+  text-align: center;
+  color: var(--qi-color-text-muted);
+}
+.qi-framework-prompt {
+  margin: 0 0 var(--qi-space-3) 0;
+  font-weight: 600;
+  color: var(--qi-color-text);
+}
+.qi-framework-analysis {
+  display: grid;
+  gap: var(--qi-space-2);
+  margin: 0 0 var(--qi-space-5) 0;
+  padding: 0;
+  list-style: none;
+}
+.qi-framework-analysis-row {
+  display: flex;
+  flex-wrap: wrap; /* step heading above the answer on narrow screens */
+  gap: var(--qi-space-2) var(--qi-space-4);
+  padding: var(--qi-space-3) var(--qi-space-4);
+  background: rgba(17, 17, 15, 0.55);
+  border: 1px solid var(--qi-color-border);
+  border-left: 3px solid var(--qi-color-gold);
+  border-radius: var(--qi-radius-md);
+}
+.qi-framework-analysis-step {
+  flex: 0 0 11rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--qi-space-2);
+}
+.qi-framework-analysis-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-family: var(--qi-font-display);
+  font-size: var(--qi-font-size-xs);
+  font-weight: 600;
+  color: var(--qi-color-gold);
+  border: 1px solid var(--qi-color-border-strong);
+  border-radius: 50%;
+}
+.qi-framework-analysis-label {
+  font-family: var(--qi-font-display);
+  font-weight: 700;
+  color: var(--qi-color-text);
+}
+.qi-framework-analysis-step .qi-framework-term-ar {
+  flex-basis: 100%;
+  font-size: 1.125rem;
+}
+.qi-framework-analysis-answer {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.qi-framework-answer-ar {
+  display: inline-block;
+  margin: 0 0 var(--qi-space-1) 0;
+  padding: 0 var(--qi-space-3);
+  font-size: 1.375rem;
+  line-height: 1.9;
+  border-radius: var(--qi-radius-sm);
+}
+.qi-framework-answer-text {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--qi-color-text);
+}
+.qi-framework-chain {
+  margin: 0 0 var(--qi-space-5) 0;
+}
+.qi-framework-chain > .qi-eyebrow,
+.qi-framework-links > .qi-eyebrow {
+  margin: 0 0 var(--qi-space-2) 0;
+}
+/* the chain reads in step order (1 -> 4), like the step cards */
+.qi-framework-chain-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--qi-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qi-framework-chain-list li {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--qi-space-2);
+}
+.qi-framework-chain-list li + li::before {
+  content: "\2192" / "";
+  padding-bottom: 0.45rem;
+  font-size: 1.125rem;
+  color: var(--qi-color-gold);
+}
+.qi-framework-chain-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.qi-framework-chain-label {
+  font-size: var(--qi-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--qi-color-text-muted);
+}
+.qi-framework-chain-ar {
+  padding: 0 var(--qi-space-3);
+  font-size: 1.25rem;
+  line-height: 1.9;
+  border-radius: var(--qi-radius-sm);
+}
+.qi-framework-links ul {
+  display: grid;
+  gap: var(--qi-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qi-framework-links li {
+  padding: var(--qi-space-3) var(--qi-space-4);
+  background: rgba(17, 17, 15, 0.55);
+  border: 1px solid var(--qi-color-border);
+  border-radius: var(--qi-radius-md);
+}
+.qi-framework-link-label {
+  display: inline-block;
+  margin-bottom: var(--qi-space-1);
+  padding: 0 var(--qi-space-2);
+  font-size: var(--qi-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--qi-color-gold-light);
+  border: 1px solid var(--qi-color-border-strong);
+  border-radius: 999px;
+}
+.qi-framework-links li p {
+  margin: 0;
+  line-height: 1.6;
+}
+
 /* -- completion: a centred closing panel with a diamond on its top rule -- */
 .qi-step-completion {
   position: relative;

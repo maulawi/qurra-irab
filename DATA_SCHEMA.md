@@ -63,6 +63,43 @@ original audit.
   // badal types, but its own worked-example section additionally labels
   // three more (غلط/نسيان/تفصيل) with no definition heading anywhere in
   // the chapter. See §3f below.
+  framework?: {                    // OPTIONAL; only Chapter 1 has it. Four-step method for
+                                   // analysing a word, rendered between rule and workedExample.
+    contentLabel?: string,         // badge, shown only if set; Chapter 1 sets none (QURRA's own content)
+    intro: { en: string, ms: string },
+    steps: [                       // in order: role, case, sign, reason
+      {
+        key: "role" | "case" | "sign" | "reason",
+        ar: string,                // Arabic name of the step, e.g. "الوظيفة النحوية"
+        label: { en: string, ms: string },
+        optional?: true,           // step 4 (reason): shown as an optional deeper step
+        question: { en: string, ms: string },
+        explanation: { en: string, ms: string },
+        termsAr?: [string],        // example Arabic terms, shown as chips
+        kinds?: [                  // step 4 only: the kinds of reason (التعليل), in order
+          {
+            key: "sign" | "estimated" | "other",
+            ar?: string,           // e.g. "سبب اختيار العلامة"; omitted when no Arabic term is set
+            label: { en: string, ms: string },
+            explanation: { en: string, ms: string },
+            categories?: [ { ar: string, en: string, ms: string } ], // word category + its signs
+            examples?: [ { ar: string, en: string, ms: string } ],   // Arabic i'rab line + explanation
+            items?: [ { en: string, ms: string } ]                    // rules/exceptions, each citing its chapter
+          }
+        ],
+        note?: { en: string, ms: string }
+      }
+    ],
+    example: {
+      contentLabel?: string,                   // badge, shown only if set; Chapter 1 sets none
+      arabic: string, target: string,          // sentence + the word analysed (highlighted)
+      gloss: { en: string, ms: string },
+      prompt: { en: string, ms: string },
+      analysis: [ { step: string, ar: string, en: string, ms: string } ], // one per step, in order
+      chainAr: [string],                       // short form of each answer, in step order
+      links: [ { from: { en, ms }, to: { en, ms }, text: { en: string, ms: string } } ]
+    }
+  },
   workedExample: {
     contentLabel: "source-example",
     citation: { chapter: number, pdfPages: [number, number], printedPage?: number },

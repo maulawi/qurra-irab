@@ -40,6 +40,156 @@ const QILessons = {
       en: "The 'amil is whatever governs a word's ending (a verb governing its fa'il, a preposition governing its object...). The ma'mul is the governed word. The 'amal is the governance result: raf', nasb, jarr, or jazm. This result shows up in one of three ways: lafzi — an apparent marker you can see or hear (a damma, fatha, kasra, or sukun actually pronounced on the last letter); taqdiri — an implied marker, blocked from appearing because the word's own shape makes it hard to pronounce there; mahalli — no marker is even possible (the word is mabni, or a whole phrase is standing in a case-slot), so the case is only a grammatical position, never a sound.",
       ms: "Al-'amil ialah apa jua yang mentadbir hujung sesuatu kata (kata kerja mentadbir fa'ilnya, kata sendi mentadbir objeknya...). Al-ma'mul ialah kata yang ditadbir. Al-'amal ialah hasil tadbiran itu: raf', nasb, jarr, atau jazm. Hasil ini ditunjukkan melalui salah satu daripada tiga cara: lafzi — tanda yang kelihatan/kedengaran (damma, fathah, kasrah atau sukun yang benar-benar disebut pada huruf akhir); taqdiri — tanda tersirat, tidak dapat muncul kerana bentuk kata itu sendiri menyukarkan sebutannya di situ; mahalli — tiada tanda langsung mungkin (kata itu mabni, atau keseluruhan frasa menduduki kedudukan kes), jadi kesnya hanyalah kedudukan nahu, bukan bunyi."
     },
+    // Four-step framework for analysing a word (Chapter 1 only; optional
+    // field, see DATA_SCHEMA.md). QURRA's own teaching framework: the method
+    // and its example sentence are not transcribed from the book. Shown
+    // without a content-label badge at the owner's request (2026-12-10).
+    // Steps 1-3 follow the order of the book's own i'rab formula, quoted
+    // in `intro` verbatim from this chapter's irabAr (PDF p.7).
+    // Step 4 verification (2026-12-10):
+    //   اسم مفرد damma/fatha/kasra: Ch1 example (PDF p.7) and Ch11 التعريف
+    //     (PDF p.46, for the 'alam). Its exceptions (approved 2026-12-10)
+    //     cite the chapter rules: maqsur Ch5, manqus Ch6, five nouns and
+    //     mamnu' min al-sarf Ch11, mabni pronouns Ch15.
+    //   Step 4 has three kinds of reason (التعليل), per the project owner's
+    //     instruction of 2026-12-10: sign choice, estimated sign, other. The
+    //     two estimated-sign lines (الفتى / التعذّر, القاضي / الثقل) are the
+    //     owner's wording, matching the Ch5 (ta'adhdhur) and Ch6 (thiql) rules.
+    //   جمع المؤنث السالم, المثنى, جمع المذكر السالم: Chapters 9, 7, 8 rules.
+    //   mamnu' min al-sarf, fatha for jarr: Ch11 (PDF p.46, عوضًا عن الكسرة).
+    //   Approved by the project owner on 2026-12-10 (no book page cited,
+    //   not attributed to the book): ordinary broken plurals follow the
+    //   singular pattern; some broken plurals, particularly صيغة منتهى
+    //   الجموع, are mamnu' min al-sarf; mamnu' takes fatha for kasra in jarr
+    //   when it has neither al- nor idafa; the five nouns take their special
+    //   signs when the established conditions are fulfilled, including
+    //   idafa (no full list of conditions). Step 4 heading التعليل and the
+    //   third kind's label تعليلات نحوية أخرى are also the owner's wording.
+    //   Five verbs: only referred to (Chapter 2), no pattern stated here.
+    framework: {
+      intro: {
+        en: "To analyse any word in a sentence, ask four questions in this order. The first three follow the order of the book's own i'rab, as in the worked example below (فاعل مرفوع وعلامة رفعه الضمة الظاهرة): role, then case, then sign. The fourth is optional: where a word needs it, it gives the grammatical reason behind the sign.",
+        ms: "Untuk menganalisis mana-mana perkataan dalam ayat, tanya empat soalan mengikut urutan ini. Tiga yang pertama mengikut urutan i'rab buku itu sendiri, seperti dalam contoh kerja di bawah (فاعل مرفوع وعلامة رفعه الضمة الظاهرة): peranan, kemudian kes, kemudian tanda. Soalan keempat adalah pilihan: apabila perkataan itu memerlukannya, ia memberikan sebab nahu di sebalik tanda tersebut."
+      },
+      steps: [
+        {
+          key: "role",
+          ar: "الوظيفة النحوية",
+          label: { en: "Role", ms: "Peranan" },
+          question: { en: "What grammatical function does this word perform in the sentence?", ms: "Apakah fungsi nahu yang dimainkan oleh perkataan ini dalam ayat?" },
+          explanation: {
+            en: "Work out the job the word does: is it the doer of the action, the thing the action falls on, what the sentence is about, or what is said about it?",
+            ms: "Kenal pasti tugas perkataan itu: adakah ia pelaku perbuatan, sasaran perbuatan, perkara yang diperkatakan, atau apa yang dikatakan tentangnya?"
+          },
+          termsAr: ["فاعل", "مفعول به", "مبتدأ", "خبر"]
+        },
+        {
+          key: "case",
+          ar: "الحالة الإعرابية",
+          label: { en: "Case", ms: "Kes" },
+          question: { en: "What is the grammatical case of this word?", ms: "Apakah kes i'rab perkataan ini?" },
+          explanation: {
+            en: "The role decides the case: a fa'il is always marfu', and a maf'ul bih is mansub. A noun can be marfu', mansub or majrur; a present-tense verb can be marfu', mansub or majzum. Not every word changes, though: a mabni word keeps one fixed ending, and its case is only its position in the sentence (mahalli), as the rule above explains.",
+            ms: "Peranan menentukan kes: fa'il sentiasa marfu', dan maf'ul bih pula mansub. Kata nama boleh menjadi marfu', mansub atau majrur; kata kerja kini boleh menjadi marfu', mansub atau majzum. Namun bukan semua perkataan berubah: perkataan mabni mengekalkan satu hujung yang tetap, dan kesnya hanyalah kedudukannya dalam ayat (mahalli), seperti yang dijelaskan dalam kaedah di atas."
+          },
+          termsAr: ["مرفوع", "منصوب", "مجرور", "مجزوم"]
+        },
+        {
+          key: "sign",
+          ar: "علامة الإعراب",
+          label: { en: "Sign", ms: "Tanda" },
+          question: { en: "What sign indicates its grammatical case?", ms: "Apakah tanda yang menunjukkan kes i'rabnya?" },
+          explanation: {
+            en: "The basic signs are damma for raf', fatha for nasb, kasra for jarr and sukun for jazm. Some words take subsidiary signs instead (العلامات الفرعية): a letter such as و, ا or ي, a different vowel, or a dropped letter. A sign can be apparent (zahira) or implied (muqaddara), the lafzi and taqdiri of the rule above. A mabni word has no sign of i'rab at all.",
+            ms: "Tanda asal ialah damma untuk raf', fathah untuk nasb, kasrah untuk jarr dan sukun untuk jazm. Sesetengah perkataan mengambil tanda cabang (العلامات الفرعية) sebagai gantinya: huruf seperti و, ا atau ي, baris yang lain, atau pengguguran huruf. Tanda boleh zahir atau muqaddar (tersirat), iaitu lafzi dan taqdiri dalam kaedah di atas. Perkataan mabni tidak mempunyai tanda i'rab langsung."
+          },
+          termsAr: ["الضمة", "الفتحة", "الكسرة", "السكون", "العلامات الفرعية"]
+        },
+        {
+          key: "reason",
+          ar: "التعليل",
+          label: { en: "Reason", ms: "Sebab" },
+          optional: true,
+          question: { en: "What explains this sign: the word's category, an impediment that hides it, or a special rule?", ms: "Apakah yang menjelaskan tanda ini: kategori perkataan, halangan yang menyembunyikannya, atau kaedah khas?" },
+          explanation: {
+            en: "This optional step gives the grammatical reason (التعليل) behind the sign. Not every word needs one, and it never repeats the role: the role has already explained the case. A reason can be of three kinds.",
+            ms: "Langkah pilihan ini memberikan sebab nahu (التعليل) di sebalik tanda. Bukan setiap perkataan memerlukannya, dan ia tidak mengulangi peranan: peranan sudah menjelaskan kes. Sebab boleh terdiri daripada tiga jenis."
+          },
+          // Three kinds of reason, kept apart: form -> sign, impediment ->
+          // estimation, and any other rule, exception or condition.
+          kinds: [
+            {
+              key: "sign",
+              ar: "سبب اختيار العلامة",
+              label: { en: "Reason for the sign", ms: "Sebab pemilihan tanda" },
+              explanation: {
+                en: "The word's form or category decides which sign shows its case. Each category has its own pattern:",
+                ms: "Bentuk atau kategori perkataan menentukan tanda yang menunjukkan kesnya. Setiap kategori ada coraknya sendiri:"
+              },
+              categories: [
+            { ar: "اسم مفرد", en: "singular noun: as a rule damma in raf', fatha in nasb, kasra in jarr, but with exceptions (see below)", ms: "kata nama mufrad: pada asasnya damma ketika raf', fathah ketika nasb, kasrah ketika jarr, tetapi ada pengecualian (lihat di bawah)" },
+            { ar: "جمع التكسير", en: "broken plural: ordinarily like the singular, damma in raf', fatha in nasb, kasra in jarr; some are mamnu' min al-sarf (see below)", ms: "jamak taksir: lazimnya sama seperti mufrad, damma ketika raf', fathah ketika nasb, kasrah ketika jarr; sesetengahnya mamnu' min al-sarf (lihat di bawah)" },
+            { ar: "جمع المؤنث السالم", en: "sound feminine plural: damma in raf'; kasra in both nasb and jarr (Chapter 9)", ms: "jamak muannath salim: damma ketika raf'; kasrah ketika nasb dan jarr (Bab 9)" },
+            { ar: "المثنى", en: "dual: alif in raf'; ya' in nasb and jarr (Chapter 7)", ms: "mathna: alif ketika raf'; ya' ketika nasb dan jarr (Bab 7)" },
+            { ar: "جمع المذكر السالم", en: "sound masculine plural: waw in raf'; ya' in nasb and jarr (Chapter 8)", ms: "jamak mudhakkar salim: waw ketika raf'; ya' ketika nasb dan jarr (Bab 8)" }
+              ]
+            },
+            {
+              key: "estimated",
+              ar: "سبب تقدير العلامة",
+              label: { en: "Reason for an estimated sign", ms: "Sebab tanda muqaddar" },
+              explanation: {
+                en: "Sometimes something in the word prevents the sign from appearing. The sign is still there, but estimated (muqaddara), and the reason names the impediment:",
+                ms: "Kadangkala sesuatu pada perkataan itu menghalang tanda daripada muncul. Tanda itu tetap ada, tetapi muqaddar (tersirat), dan sebabnya menamakan halangan itu:"
+              },
+              examples: [
+                { ar: "الْفَتَى: الضمة مقدرة منع من ظهورها التعذّر.", en: "Maqsur noun: no vowel can be pronounced on its final alif, so all three signs are estimated (ta'adhdhur, impossibility; Chapter 5).", ms: "Kata nama maqsur: tiada baris boleh disebut pada alif akhirnya, maka ketiga-tiga tanda muqaddar (ta'adhdhur, mustahil; Bab 5)." },
+                { ar: "الْقَاضِي: الضمة مقدرة منع من ظهورها الثقل.", en: "Manqus noun: a damma or kasra on its final ya' is too heavy, so those two are estimated, while the fatha is apparent (thiql, heaviness; Chapter 6).", ms: "Kata nama manqus: damma atau kasrah pada ya' akhirnya terlalu berat, maka kedua-duanya muqaddar, manakala fathah zahir (thiql, berat; Bab 6)." }
+              ]
+            },
+            {
+              key: "other",
+              ar: "تعليلات نحوية أخرى",
+              label: { en: "Other grammatical reasons", ms: "Sebab nahu yang lain" },
+              explanation: {
+                en: "Where a special rule, exception or condition applies, the reason states it:",
+                ms: "Apabila kaedah khas, pengecualian atau syarat terpakai, sebabnya menyatakannya:"
+              },
+              items: [
+                { en: "The five nouns, such as أبو and أخو: waw in raf', alif in nasb, ya' in jarr, when the established grammatical conditions are fulfilled, including being in an iḍāfah construction (Chapter 11).", ms: "Al-asma' al-khamsa, seperti أبو dan أخو: waw ketika raf', alif ketika nasb, ya' ketika jarr, apabila syarat-syarat nahu yang ditetapkan dipenuhi, termasuk berada dalam binaan iḍāfah (Bab 11)." },
+                { en: "Mamnu' min al-sarf: fatha instead of kasra in jarr (Chapter 11), when the word has neither al- nor idafa. Some broken plurals, particularly صيغة منتهى الجموع, are mamnu' min al-sarf.", ms: "Mamnu' min al-sarf: fathah, bukan kasrah, ketika jarr (Bab 11), apabila perkataan itu tiada al- dan tiada idafah. Sesetengah jamak taksir, terutamanya صيغة منتهى الجموع, adalah mamnu' min al-sarf." },
+                { en: "A mabni noun, such as a pronoun, has no sign of i'rab at all (Chapter 15).", ms: "Kata nama mabni, seperti kata ganti nama, tidak mempunyai tanda i'rab langsung (Bab 15)." }
+              ]
+            }
+          ],
+          note: {
+            en: "Verbs have categories of their own, for example the five verbs (Chapter 2).",
+            ms: "Kata kerja mempunyai kategorinya sendiri, contohnya al-af'al al-khamsa (Bab 2)."
+          }
+        }
+      ],
+      example: {
+        arabic: "كَتَبَتِ الْمُعَلِّمَةُ الدَّرْسَ",
+        target: "الْمُعَلِّمَةُ",
+        gloss: { en: "The teacher wrote the lesson.", ms: "Guru itu menulis pelajaran itu." },
+        prompt: { en: "Analyse الْمُعَلِّمَةُ in four steps.", ms: "Analisis الْمُعَلِّمَةُ dalam empat langkah." },
+        // In step order; `ar` is the Arabic answer, en/ms explain it.
+        analysis: [
+          { step: "role", ar: "فاعل", en: "Fa'il: the doer of the action.", ms: "Fa'il: pelaku perbuatan." },
+          { step: "case", ar: "مرفوع", en: "Marfu': nominative.", ms: "Marfu': kes nominatif." },
+          { step: "sign", ar: "الضمة الظاهرة", en: "Apparent damma.", ms: "Damma zahir." },
+          { step: "reason", ar: "لأنه اسم مفرد، وعلامة رفعه الضمة الظاهرة", en: "Because it is a singular noun (ism mufrad), whose sign of raf' is the apparent damma.", ms: "Kerana ia kata nama mufrad (ism mufrad), yang tanda raf'nya ialah damma zahir." }
+        ],
+        chainAr: ["فاعل", "مرفوع", "الضمة الظاهرة", "لأنه اسم مفرد"],
+        // Three separate links, never merged: role -> case, form -> sign,
+        // impediment -> estimation.
+        links: [
+          { from: { en: "Role", ms: "Peranan" }, to: { en: "Case", ms: "Kes" }, text: { en: "Identifying الْمُعَلِّمَةُ as fa'il explains why it is marfu'.", ms: "Mengenal pasti الْمُعَلِّمَةُ sebagai fa'il menjelaskan mengapa ia marfu'." } },
+          { from: { en: "Form", ms: "Bentuk" }, to: { en: "Sign", ms: "Tanda" }, text: { en: "Identifying it as an ism mufrad explains why its sign of raf' is the damma.", ms: "Mengenal pasti ia sebagai ism mufrad menjelaskan mengapa tanda raf'nya ialah damma." } },
+          { from: { en: "Impediment", ms: "Halangan" }, to: { en: "Estimation", ms: "Taqdir" }, text: { en: "Nothing in الْمُعَلِّمَةُ prevents the damma from appearing, so it is apparent (الظاهرة). In الْفَتَى an impediment (التعذّر) prevents it, so it is estimated (مقدرة).", ms: "Tiada apa-apa pada الْمُعَلِّمَةُ yang menghalang damma daripada muncul, maka ia zahir (الظاهرة). Pada الْفَتَى, halangan (التعذّر) menghalangnya, maka ia muqaddar (مقدرة)." } }
+        ]
+      }
+    },
     workedExample: {
       contentLabel: "source-example",
       citation: { chapter: 1, pdfPages: [7, 7], printedPage: 6 },

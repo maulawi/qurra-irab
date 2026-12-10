@@ -9,6 +9,9 @@
    The 9-step template (per the approved pilot specification):
      1. Concept introduction        -> lesson.concept
      2. Rule explanation            -> lesson.rule (source-derived, cited)
+        (optional) Four-step framework -> lesson.framework (Chapter 1 only:
+                                        role, case, sign, reason + one
+                                        worked word; omitted elsewhere)
      3. Simple worked example       -> lesson.workedExample (source-example, cited)
      4. Step-by-step walkthrough    -> progressive word-by-word reveal of
                                         lesson.workedExample.words[]
@@ -63,6 +66,12 @@
       "lesson.readingOneLabel": "Reading 1",
       "lesson.readingOneHint": "See the word-by-word analysis above.",
       "lesson.readingTwoLabel": "Reading 2",
+      "lesson.frameworkLabel": "How to analyse a word",
+      "lesson.frameworkStepLabel": "Step",
+      "lesson.frameworkOptional": "Optional: deeper explanation",
+      "lesson.frameworkExampleLabel": "Try it: one word, four steps",
+      "lesson.frameworkChainLabel": "The four steps together",
+      "lesson.frameworkLinksLabel": "Three different questions",
       "lesson.completionLabel": "Completion check",
       "lesson.lessonCompleteBadge": "Lesson complete",
       "lesson.sourceLabel": "Source",
@@ -86,6 +95,12 @@
       "lesson.readingOneLabel": "Bacaan 1",
       "lesson.readingOneHint": "Lihat analisis perkataan demi perkataan di atas.",
       "lesson.readingTwoLabel": "Bacaan 2",
+      "lesson.frameworkLabel": "Cara menganalisis perkataan",
+      "lesson.frameworkStepLabel": "Langkah",
+      "lesson.frameworkOptional": "Pilihan: penjelasan lebih mendalam",
+      "lesson.frameworkExampleLabel": "Cuba: satu perkataan, empat langkah",
+      "lesson.frameworkChainLabel": "Empat langkah bersama",
+      "lesson.frameworkLinksLabel": "Tiga soalan yang berbeza",
       "lesson.completionLabel": "Semakan penyempurnaan",
       "lesson.lessonCompleteBadge": "Pelajaran selesai",
       "lesson.sourceLabel": "Sumber",
@@ -205,6 +220,180 @@
     section.appendChild(el("p", { mixed: bilingual(rule, lang) }));
     var citation = renderCitation(rule.citation, lang);
     if (citation) section.appendChild(citation);
+    return section;
+  }
+
+  // Optional step between the rule and the worked example (Chapter 1 only
+  // today): the four-step framework for analysing a word (role, case,
+  // sign, reason) and a short worked example that walks one word through
+  // all four. Rendered only when lesson.framework exists; every other
+  // lesson is unchanged. EN/MS text goes through `mixed` (inline Arabic
+  // marked up); pure Arabic terms get their own lang="ar" dir="rtl" node.
+  function arabicNode(tag, className, text) {
+    return el(tag, { className: className, attrs: { dir: "rtl", lang: "ar" }, text: text });
+  }
+
+  // Optional detail lists shared by a step and by a Step 4 kind:
+  // termsAr (Arabic chips), categories (Arabic category + its signs),
+  // examples (an Arabic i'rab line + its EN/MS explanation) and items
+  // (EN/MS bullet points).
+  function appendFrameworkDetails(container, src, lang) {
+    if (src.termsAr && src.termsAr.length) {
+      var terms = el("ul", { className: "qi-framework-terms", attrs: { dir: "rtl", lang: "ar" } });
+      src.termsAr.forEach(function (term) { terms.appendChild(el("li", { text: term })); });
+      container.appendChild(terms);
+    }
+    if (src.categories && src.categories.length) {
+      var cats = el("ul", { className: "qi-framework-categories" });
+      src.categories.forEach(function (c) {
+        var li = el("li");
+        li.appendChild(arabicNode("span", "qi-framework-category-ar", c.ar));
+        li.appendChild(el("span", { className: "qi-framework-category-text", mixed: bilingual(c, lang) }));
+        cats.appendChild(li);
+      });
+      container.appendChild(cats);
+    }
+    if (src.examples && src.examples.length) {
+      var exs = el("ul", { className: "qi-framework-estimates" });
+      src.examples.forEach(function (x) {
+        var li = el("li");
+        li.appendChild(arabicNode("p", "qi-framework-estimate-ar", x.ar));
+        li.appendChild(el("p", { className: "qi-framework-estimate-text", mixed: bilingual(x, lang) }));
+        exs.appendChild(li);
+      });
+      container.appendChild(exs);
+    }
+    if (src.items && src.items.length) {
+      var items = el("ul", { className: "qi-framework-items" });
+      src.items.forEach(function (x) { items.appendChild(el("li", { mixed: bilingual(x, lang) })); });
+      container.appendChild(items);
+    }
+  }
+
+  function renderFramework(lesson, lang) {
+    var fw = lesson.framework;
+    var section = el("section", { className: "qi-lesson-step qi-step-framework" });
+    section.appendChild(eyebrow(t("lesson.frameworkLabel", lang)));
+    // No content-label badge unless the data sets one (Chapter 1's framework
+    // is QURRA's own teaching content and deliberately carries none).
+    if (fw.contentLabel) {
+      var headingRow = el("div", { className: "qi-step-heading-row" });
+      headingRow.appendChild(renderContentLabelBadge(fw.contentLabel, lang));
+      section.appendChild(headingRow);
+    }
+    if (fw.intro) section.appendChild(el("p", { className: "qi-framework-intro", mixed: bilingual(fw.intro, lang) }));
+
+    var stepByKey = {};
+    var list = el("ol", { className: "qi-framework-steps" });
+    fw.steps.forEach(function (step, i) {
+      stepByKey[step.key] = { step: step, number: i + 1 };
+      var item = el("li", { className: "qi-framework-step" + (step.optional ? " qi-framework-step--optional" : ""), attrs: { "data-step": step.key } });
+      var kicker = el("p", { className: "qi-framework-step-kicker" });
+      kicker.appendChild(el("span", { className: "qi-framework-step-num", text: t("lesson.frameworkStepLabel", lang) + " " + (i + 1) }));
+      if (step.optional) kicker.appendChild(el("span", { className: "qi-framework-optional", text: t("lesson.frameworkOptional", lang) }));
+      item.appendChild(kicker);
+      var title = el("h3", { className: "qi-framework-step-title" });
+      title.appendChild(el("span", { className: "qi-framework-step-label", text: bilingual(step.label, lang) }));
+      title.appendChild(arabicNode("span", "qi-framework-term-ar", step.ar));
+      item.appendChild(title);
+      item.appendChild(el("p", { className: "qi-framework-question", mixed: bilingual(step.question, lang) }));
+      item.appendChild(el("p", { className: "qi-framework-explanation", mixed: bilingual(step.explanation, lang) }));
+      appendFrameworkDetails(item, step, lang);
+      // Step 4: the kinds of reason (sign choice, estimated sign, other),
+      // each its own numbered block so they are never merged.
+      if (step.kinds && step.kinds.length) {
+        var kinds = el("ol", { className: "qi-framework-kinds" });
+        step.kinds.forEach(function (kind, k) {
+          var block = el("li", { className: "qi-framework-kind", attrs: { "data-kind": kind.key } });
+          var kindTitle = el("h4", { className: "qi-framework-kind-title" });
+          kindTitle.appendChild(el("span", { className: "qi-framework-kind-label", text: (k + 1) + ". " + bilingual(kind.label, lang) }));
+          if (kind.ar) kindTitle.appendChild(arabicNode("span", "qi-framework-kind-ar", kind.ar));
+          block.appendChild(kindTitle);
+          if (kind.explanation) block.appendChild(el("p", { className: "qi-framework-kind-explanation", mixed: bilingual(kind.explanation, lang) }));
+          appendFrameworkDetails(block, kind, lang);
+          kinds.appendChild(block);
+        });
+        item.appendChild(kinds);
+      }
+      if (step.note) item.appendChild(el("p", { className: "qi-framework-note", mixed: bilingual(step.note, lang) }));
+      list.appendChild(item);
+    });
+    section.appendChild(list);
+
+    var ex = fw.example;
+    if (ex) {
+      var box = el("div", { className: "qi-framework-example" });
+      var exHead = el("div", { className: "qi-framework-example-head" });
+      exHead.appendChild(el("h3", { className: "qi-framework-example-title", text: t("lesson.frameworkExampleLabel", lang) }));
+      if (ex.contentLabel) exHead.appendChild(renderContentLabelBadge(ex.contentLabel, lang));
+      box.appendChild(exHead);
+
+      // the sentence, with the word under analysis highlighted
+      var sentence = arabicNode("p", "qi-framework-sentence", null);
+      var at = ex.target ? ex.arabic.indexOf(ex.target) : -1;
+      if (at < 0) {
+        sentence.textContent = ex.arabic;
+      } else {
+        sentence.appendChild(document.createTextNode(ex.arabic.slice(0, at)));
+        sentence.appendChild(el("mark", { className: "qi-framework-target", text: ex.target }));
+        sentence.appendChild(document.createTextNode(ex.arabic.slice(at + ex.target.length)));
+      }
+      box.appendChild(sentence);
+      box.appendChild(el("p", { className: "qi-framework-gloss", mixed: bilingual(ex.gloss, lang) }));
+      box.appendChild(el("p", { className: "qi-framework-prompt", mixed: bilingual(ex.prompt, lang) }));
+
+      var rows = el("ol", { className: "qi-framework-analysis" });
+      ex.analysis.forEach(function (a) {
+        var s = stepByKey[a.step] || { step: { label: { en: a.step, ms: a.step }, ar: "" }, number: "" };
+        var row = el("li", { className: "qi-framework-analysis-row", attrs: { "data-step": a.step } });
+        var head = el("div", { className: "qi-framework-analysis-step" });
+        head.appendChild(el("span", { className: "qi-framework-analysis-num", text: String(s.number) }));
+        head.appendChild(el("span", { className: "qi-framework-analysis-label", text: bilingual(s.step.label, lang) }));
+        if (s.step.ar) head.appendChild(arabicNode("span", "qi-framework-term-ar", s.step.ar));
+        row.appendChild(head);
+        var answer = el("div", { className: "qi-framework-analysis-answer" });
+        answer.appendChild(arabicNode("p", "qi-framework-answer-ar", a.ar));
+        answer.appendChild(el("p", { className: "qi-framework-answer-text", mixed: bilingual(a, lang) }));
+        row.appendChild(answer);
+        rows.appendChild(row);
+      });
+      box.appendChild(rows);
+
+      // the whole chain in step order, left to right like the steps above;
+      // each Arabic term is its own RTL island
+      if (ex.chainAr && ex.chainAr.length) {
+        var chain = el("div", { className: "qi-framework-chain" });
+        chain.appendChild(el("p", { className: "qi-eyebrow", text: t("lesson.frameworkChainLabel", lang) }));
+        var chainList = el("ol", { className: "qi-framework-chain-list" });
+        ex.chainAr.forEach(function (term, i) {
+          var li = el("li");
+          var item = el("span", { className: "qi-framework-chain-item" });
+          var label = fw.steps[i] ? bilingual(fw.steps[i].label, lang) : "";
+          item.appendChild(el("span", { className: "qi-framework-chain-label", text: label }));
+          item.appendChild(arabicNode("span", "qi-framework-chain-ar", term));
+          li.appendChild(item);
+          chainList.appendChild(li);
+        });
+        chain.appendChild(chainList);
+        box.appendChild(chain);
+      }
+
+      // role -> case and form -> sign, kept as two separate links
+      if (ex.links && ex.links.length) {
+        var links = el("div", { className: "qi-framework-links" });
+        links.appendChild(el("p", { className: "qi-eyebrow", text: t("lesson.frameworkLinksLabel", lang) }));
+        var linkList = el("ul");
+        ex.links.forEach(function (l) {
+          var li = el("li");
+          li.appendChild(el("span", { className: "qi-framework-link-label", text: bilingual(l.from, lang) + " → " + bilingual(l.to, lang) }));
+          li.appendChild(el("p", { mixed: bilingual(l.text, lang) }));
+          linkList.appendChild(li);
+        });
+        links.appendChild(linkList);
+        box.appendChild(links);
+      }
+      section.appendChild(box);
+    }
     return section;
   }
 
@@ -360,6 +549,7 @@
     wrap.appendChild(progressChip);
     wrap.appendChild(renderConcept(lesson, lang));
     wrap.appendChild(renderRule(lesson, lang));
+    if (lesson.framework) wrap.appendChild(renderFramework(lesson, lang));
     wrap.appendChild(renderWorkedExample(lesson, lang));
 
     // Completion rule (unchanged): the lesson is complete once every
